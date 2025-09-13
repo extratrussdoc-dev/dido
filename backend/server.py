@@ -299,8 +299,13 @@ async def get_dashboard_stats(credentials: HTTPAuthorizationCredentials = Depend
     # Get various counts from different endpoints
     stats = DashboardStats()
     
-    # Get invoices count
-    invoices = await make_kledo_request("/finance/invoices", token)
+    # Get invoices count with proper parameters
+    invoice_params = {
+        "show_columns": "id,trans_date,due_date,status_id,contact_id,due,amount_after_tax,memo,ref_number,paid_date,payment_account",
+        "trans_type_ids": "5,250",
+        "product_category_ids": "1,2,3"
+    }
+    invoices = await make_kledo_request("/finance/invoices", token, params=invoice_params)
     if "data" in invoices and isinstance(invoices["data"], list):
         stats.total_invoices = len(invoices["data"])
     
