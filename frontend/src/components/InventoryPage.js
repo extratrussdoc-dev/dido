@@ -297,8 +297,8 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {(filteredProducts || []).map((product, index) => {
-                    const stock = parseFloat(product.stock) || 0;
+                  {Array.isArray(filteredProducts) ? filteredProducts.map((product, index) => {
+                    const stock = parseFloat(product.stock || product.qty) || 0;
                     const minStock = parseFloat(product.min_stock) || 5;
                     const stockStatus = getStockStatus(stock, minStock);
                     
