@@ -139,27 +139,37 @@ MOCK_DATA = {
     ]
 }
 
-# Update utility function to use mock data when API fails
-async def make_kledo_request(endpoint: str, token: str, method: str = "GET", data: Dict = None):
+# Update utility function to use proper headers and parameters for Kledo API
+async def make_kledo_request(endpoint: str, token: str, method: str = "GET", data: Dict = None, params: Dict = None):
     # Get company domain from user mapping
     company_domain = user_company_mapping.get(token)
     base_url = f"https://{company_domain}/api/v1" if company_domain else KLEDO_BASE_URL
     
     headers = {
         "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "accept": "*/*",
+        "X-APP": "finance",
+        "X-CSRF-TOKEN": token  # Using token as CSRF token for now
     }
     
     async with httpx.AsyncClient() as client:
         try:
             if method == "GET":
-                response = await client.get(f"{base_url}{endpoint}", headers=headers)
+                response = await client.get(f"{base_url}{endpoint}", headers=headers, params=params)
             elif method == "POST":
-                response = await client.post(f"{base_url}{endpoint}", headers=headers, json=data)
+                response = await client.post(f"{base_url}{endpoint}", headers=headers, json=data, params=params)
+            
+            print(f"API Request to: {base_url}{endpoint}")
+            print(f"Headers: {headers}")
+            print(f"Params: {params}")
+            print(f"Response Status: {response.status_code}")
             
             if response.status_code == 200:
                 return response.json()
             else:
+                # Log the error response for debugging
+                print(f"API failed with {response.status_code}: {response.text}")
                 # Fallback to mock data for demonstration
                 print(f"API failed with {response.status_code}, using mock data for {endpoint}")
                 return get_mock_data(endpoint)
