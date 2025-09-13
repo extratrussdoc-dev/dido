@@ -5,7 +5,7 @@ Handles Create, Read, Update, Delete operations for all finance modules
 import logging
 from typing import Dict, List, Any, Optional
 from datetime import datetime
-from .auth_manager import auth_manager
+from auth_manager import auth_manager
 
 logger = logging.getLogger(__name__)
 
