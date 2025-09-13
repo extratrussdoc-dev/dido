@@ -325,12 +325,60 @@ async def pay_sales_invoice(
     result = await crud_manager.pay_invoice(token, invoice_id, payment_data)
     return result
 
-# Pembelian (Purchases)
+# ============ PURCHASES CRUD OPERATIONS ============
+
 @api_router.get("/purchases/invoices")
-async def get_purchase_invoices(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Get all purchase invoices"""
+async def get_purchase_invoices(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(15, ge=1, le=100, description="Items per page"),
+    search: Optional[str] = Query(None, description="Search term"),
+    status: Optional[str] = Query(None, description="Filter by status")
+):
+    """Get purchase invoices with pagination and filtering"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/purchases", token, params={})
+    result = await crud_manager.get_purchase_invoices(token, page, per_page, search, status)
+    return result
+
+@api_router.get("/purchases/invoices/{invoice_id}")
+async def get_purchase_invoice(
+    invoice_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get single purchase invoice by ID"""
+    token = credentials.credentials
+    result = await crud_manager.get_purchase_invoice(token, invoice_id)
+    return result
+
+@api_router.post("/purchases/invoices")
+async def create_purchase_invoice(
+    invoice_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create new purchase invoice"""
+    token = credentials.credentials
+    result = await crud_manager.create_purchase_invoice(token, invoice_data)
+    return result
+
+@api_router.put("/purchases/invoices/{invoice_id}")
+async def update_purchase_invoice(
+    invoice_id: int,
+    invoice_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update existing purchase invoice"""
+    token = credentials.credentials
+    result = await crud_manager.update_purchase_invoice(token, invoice_id, invoice_data)
+    return result
+
+@api_router.delete("/purchases/invoices/{invoice_id}")
+async def delete_purchase_invoice(
+    invoice_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Delete purchase invoice"""
+    token = credentials.credentials
+    result = await crud_manager.delete_purchase_invoice(token, invoice_id)
     return result
 
 # Biaya (Expenses)
