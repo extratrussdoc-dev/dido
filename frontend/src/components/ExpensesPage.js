@@ -188,7 +188,7 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Total Biaya</p>
-                <p className="text-2xl font-bold text-gray-900">{(filteredExpenses || []).length}</p>
+                <p className="text-2xl font-bold text-gray-900">{Array.isArray(filteredExpenses) ? filteredExpenses.length : 0}</p>
               </div>
               <div className="p-3 rounded-xl bg-red-50">
                 <Receipt className="w-6 h-6 text-red-600" />
