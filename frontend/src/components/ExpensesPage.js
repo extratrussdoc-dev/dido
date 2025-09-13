@@ -127,7 +127,12 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Biaya</h1>
-          <p className="text-gray-600">Kelola dan pantau pengeluaran bisnis Anda</p>
+          <p className="text-gray-600">
+            Kelola dan pantau pengeluaran bisnis Anda
+            {currentCompany && (
+              <span className="text-red-600 font-medium"> - {currentCompany.name}</span>
+            )}
+          </p>
         </div>
         
         <Button 
