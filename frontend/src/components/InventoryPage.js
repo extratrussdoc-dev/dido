@@ -15,7 +15,7 @@ import {
 import { toast } from 'sonner';
 import axios from 'axios';
 
-const InventoryPage = ({ API }) => {
+const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
