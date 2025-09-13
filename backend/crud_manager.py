@@ -1,6 +1,6 @@
 """
-CRUD Manager for Kledo API
-Handles Create, Read, Update, Delete operations for all finance modules
+Enhanced CRUD Manager for Kledo API
+Handles Create, Read, Update, Delete operations based on tunas-mandiri-beton API documentation
 """
 import logging
 from typing import Dict, List, Any, Optional
@@ -22,11 +22,9 @@ class KledoCRUDManager:
         params = {
             "page": page,
             "per_page": per_page,
-            "show_columns": "id,trans_date,due_date,status_id,contact_id,due,amount_after_tax,memo,ref_number,paid_date,payment_account",
-            "trans_type_ids": "5,250",
-            "product_category_ids": "1,2,3"
         }
         
+        # Add optional filters
         if search:
             params["search"] = search
         if status:
@@ -50,10 +48,6 @@ class KledoCRUDManager:
         """Delete sales invoice"""
         return await self.auth.make_authenticated_request(f"/finance/invoices/{invoice_id}", token, "DELETE")
     
-    async def pay_invoice(self, token: str, invoice_id: int, payment_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Record payment for invoice"""
-        return await self.auth.make_authenticated_request(f"/finance/invoices/{invoice_id}/payment", token, "POST", data=payment_data)
-    
     # ============ PURCHASE INVOICE OPERATIONS ============
     
     async def get_purchase_invoices(self, token: str, page: int = 1, per_page: int = 15, 
@@ -62,7 +56,6 @@ class KledoCRUDManager:
         params = {
             "page": page,
             "per_page": per_page,
-            "show_columns": "id,trans_date,due_date,status_id,contact_id,due,amount_after_tax,memo,ref_number,paid_date,payment_account"
         }
         
         if search:
@@ -96,7 +89,6 @@ class KledoCRUDManager:
         params = {
             "page": page,
             "per_page": per_page,
-            "show_columns": "id,trans_date,due_date,amount_after_tax,memo,contact_id,ref_number,tags,status_id"
         }
         
         if search:
@@ -130,7 +122,6 @@ class KledoCRUDManager:
         params = {
             "page": page,
             "per_page": per_page,
-            "show_columns": "id,name,company,phone,email,type,receivable,payable,address,ref_number,is_archive"
         }
         
         if search:
@@ -164,7 +155,6 @@ class KledoCRUDManager:
         params = {
             "page": page,
             "per_page": per_page,
-            "show_columns": "id,name,code,category,unit_id,base_price,price,qty,hpp,is_track,description"
         }
         
         if search:
@@ -190,63 +180,110 @@ class KledoCRUDManager:
         """Delete product"""
         return await self.auth.make_authenticated_request(f"/finance/products/{product_id}", token, "DELETE")
     
-    # ============ UTILITY FUNCTIONS ============
+    # ============ DASHBOARD OPERATIONS ============
     
     async def get_dashboard_stats(self, token: str) -> Dict[str, Any]:
-        """Get dashboard statistics"""
+        """Get dashboard statistics with improved error handling"""
+        stats = {
+            "total_invoices": 0,
+            "total_purchases": 0,
+            "total_expenses": 0,
+            "total_contacts": 0,
+            "total_products": 0,
+        }
+        
         try:
-            # Get counts from different endpoints
-            invoices_result = await self.get_invoices(token, per_page=1)
-            purchases_result = await self.get_purchase_invoices(token, per_page=1)
-            expenses_result = await self.get_expenses(token, per_page=1)
-            contacts_result = await self.get_contacts(token, per_page=1)
-            products_result = await self.get_products(token, per_page=1)
+            # Get data from different endpoints with minimal page size for count
+            endpoints_data = {}
             
-            stats = {
-                "total_invoices": 0,
-                "total_purchases": 0,
-                "total_expenses": 0,
-                "total_contacts": 0,
-                "total_products": 0
-            }
+            # Try to get invoices count
+            try:
+                invoices_result = await self.get_invoices(token, per_page=1)
+                if invoices_result.get("success") != False:
+                    if "total" in invoices_result:
+                        stats["total_invoices"] = invoices_result["total"]
+                    elif "data" in invoices_result and isinstance(invoices_result["data"], list):
+                        # If no total field, use current data length as approximation
+                        stats["total_invoices"] = len(invoices_result["data"])
+            except Exception as e:
+                logger.warning(f"Failed to get invoices count: {str(e)}")
             
-            # Extract totals from pagination info
-            if invoices_result.get("success") and "total" in invoices_result:
-                stats["total_invoices"] = invoices_result["total"]
-            elif invoices_result.get("data") and isinstance(invoices_result["data"], list):
-                stats["total_invoices"] = len(invoices_result["data"])
-                
-            if purchases_result.get("success") and "total" in purchases_result:
-                stats["total_purchases"] = purchases_result["total"]
-            elif purchases_result.get("data") and isinstance(purchases_result["data"], list):
-                stats["total_purchases"] = len(purchases_result["data"])
-                
-            if expenses_result.get("success") and "total" in expenses_result:
-                stats["total_expenses"] = expenses_result["total"]
-            elif expenses_result.get("data") and isinstance(expenses_result["data"], list):
-                stats["total_expenses"] = len(expenses_result["data"])
-                
-            if contacts_result.get("success") and "total" in contacts_result:
-                stats["total_contacts"] = contacts_result["total"]
-            elif contacts_result.get("data") and isinstance(contacts_result["data"], list):
-                stats["total_contacts"] = len(contacts_result["data"])
-                
-            if products_result.get("success") and "total" in products_result:
-                stats["total_products"] = products_result["total"]
-            elif products_result.get("data") and isinstance(products_result["data"], list):
-                stats["total_products"] = len(products_result["data"])
+            # Try to get purchases count
+            try:
+                purchases_result = await self.get_purchase_invoices(token, per_page=1)
+                if purchases_result.get("success") != False:
+                    if "total" in purchases_result:
+                        stats["total_purchases"] = purchases_result["total"]
+                    elif "data" in purchases_result and isinstance(purchases_result["data"], list):
+                        stats["total_purchases"] = len(purchases_result["data"])
+            except Exception as e:
+                logger.warning(f"Failed to get purchases count: {str(e)}")
             
+            # Try to get expenses count
+            try:
+                expenses_result = await self.get_expenses(token, per_page=1)
+                if expenses_result.get("success") != False:
+                    if "total" in expenses_result:
+                        stats["total_expenses"] = expenses_result["total"]
+                    elif "data" in expenses_result and isinstance(expenses_result["data"], list):
+                        stats["total_expenses"] = len(expenses_result["data"])
+            except Exception as e:
+                logger.warning(f"Failed to get expenses count: {str(e)}")
+            
+            # Try to get contacts count
+            try:
+                contacts_result = await self.get_contacts(token, per_page=1)
+                if contacts_result.get("success") != False:
+                    if "total" in contacts_result:
+                        stats["total_contacts"] = contacts_result["total"]
+                    elif "data" in contacts_result and isinstance(contacts_result["data"], list):
+                        stats["total_contacts"] = len(contacts_result["data"])
+            except Exception as e:
+                logger.warning(f"Failed to get contacts count: {str(e)}")
+            
+            # Try to get products count
+            try:
+                products_result = await self.get_products(token, per_page=1)
+                if products_result.get("success") != False:
+                    if "total" in products_result:
+                        stats["total_products"] = products_result["total"]
+                    elif "data" in products_result and isinstance(products_result["data"], list):
+                        stats["total_products"] = len(products_result["data"])
+            except Exception as e:
+                logger.warning(f"Failed to get products count: {str(e)}")
+            
+            logger.info(f"Dashboard stats calculated: {stats}")
             return stats
             
         except Exception as e:
             logger.error(f"Dashboard stats error: {str(e)}")
-            return {
-                "total_invoices": 0,
-                "total_purchases": 0,
-                "total_expenses": 0,
-                "total_contacts": 0,
-                "total_products": 0
-            }
+            return stats  # Return empty stats on error
+    
+    # ============ ACCOUNT OPERATIONS ============
+    
+    async def get_accounts(self, token: str, page: int = 1, per_page: int = 15, 
+                          search: str = None) -> Dict[str, Any]:
+        """Get finance accounts"""
+        params = {
+            "page": page,
+            "per_page": per_page,
+        }
+        
+        if search:
+            params["search"] = search
+            
+        return await self.auth.make_authenticated_request("/finance/accounts", token, "GET", params=params)
+    
+    # ============ BANK OPERATIONS ============
+    
+    async def get_bank_transactions(self, token: str, page: int = 1, per_page: int = 15) -> Dict[str, Any]:
+        """Get bank transactions"""
+        params = {
+            "page": page,
+            "per_page": per_page,
+        }
+        
+        return await self.auth.make_authenticated_request("/finance/bank-transactions", token, "GET", params=params)
 
 # Global instance
 crud_manager = KledoCRUDManager()

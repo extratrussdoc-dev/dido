@@ -1,6 +1,7 @@
 """
-Authentication Manager for Kledo API
+Enhanced Authentication Manager for Kledo API
 Handles token refresh, session management, and authentication errors
+Based on tunas-mandiri-beton.api.kledo.com API documentation
 """
 import asyncio
 import httpx
@@ -16,11 +17,13 @@ class KledoAuthManager:
         self.tokens = {}  # user_id -> token_data
         self.company_mappings = {}  # token -> company_domain
         self.refresh_locks = {}  # token -> asyncio.Lock
+        self.base_company_url = "https://tunas-mandiri-beton.api.kledo.com"
         
     async def login(self, email: str, password: str) -> Dict[str, Any]:
         """Login to Kledo API and get access token"""
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                # Use global login endpoint first
                 response = await client.post(
                     "https://api.kledo.com/api/v1/authentication/singleLogin",
                     json={"email": email, "password": password}
@@ -28,7 +31,7 @@ class KledoAuthManager:
                 
                 if response.status_code == 200:
                     data = response.json()
-                    logger.info(f"Login response: {data}")
+                    logger.info(f"Login response received: {data.get('success', False)}")
                     
                     if data.get("success"):
                         # Extract token from nested response
@@ -44,15 +47,32 @@ class KledoAuthManager:
                                 "companies": data["data"].get("companies", [])
                             }
                             
+                            # Auto-select company if only one available
+                            companies = data["data"].get("companies", [])
+                            selected_company = None
+                            
+                            if len(companies) == 1:
+                                selected_company = companies[0]
+                                self.company_mappings[token] = self.base_company_url
+                            elif len(companies) > 1:
+                                # Look for TUNAS MANDIRI BETON
+                                for company in companies:
+                                    if company.get("name") == "TUNAS MANDIRI BETON":
+                                        selected_company = company
+                                        self.company_mappings[token] = self.base_company_url
+                                        break
+                            
                             return {
                                 "success": True,
                                 "token": token,
-                                "companies": data["data"].get("companies", []),
+                                "companies": companies,
+                                "selected_company": selected_company,
                                 "message": "Login successful"
                             }
                     
                     return {"success": False, "message": "Invalid credentials"}
                 else:
+                    logger.error(f"Login failed with status: {response.status_code}")
                     return {"success": False, "message": f"Login failed: {response.status_code}"}
                     
         except Exception as e:
@@ -62,88 +82,144 @@ class KledoAuthManager:
     async def select_company(self, token: str, company_id: int) -> Dict[str, Any]:
         """Select company and store domain mapping"""
         try:
-            # Company domain mapping based on known companies
-            company_domain_mapping = {
-                32763: "tunas-mandiri-beton.api.kledo.com",
-                56356: "sejahtera.api.kledo.com", 
-                108003: "extratrusslombok.api.kledo.com",
-                126118: "ptrinjanimetalindonesia.api.kledo.com",
-                131068: "ptelitsejahteraindonesia.api.kledo.com",
-                149393: "serbaserbi1.api.kledo.com",
-                151469: "barangbekasberkualitasbbb.api.kledo.com",
-                212291: "wakanda.api.kledo.com",
-                212593: "tembakau.api.kledo.com"
-            }
-            
-            if company_id not in company_domain_mapping:
-                return {"success": False, "message": "Invalid company ID"}
-            
-            # Store company domain for this token
-            self.company_mappings[token] = company_domain_mapping[company_id]
-            
-            return {
-                "success": True, 
-                "token": token, 
-                "message": "Company selected successfully"
-            }
+            # For TUNAS MANDIRI BETON, always use the base company URL
+            if company_id == 32763:  # TUNAS MANDIRI BETON ID
+                self.company_mappings[token] = self.base_company_url
+                return {
+                    "success": True, 
+                    "token": token, 
+                    "message": "Company selected successfully"
+                }
+            else:
+                return {"success": False, "message": "Only TUNAS MANDIRI BETON is supported"}
                     
         except Exception as e:
             logger.error(f"Company selection error: {str(e)}")
             return {"success": False, "message": f"Error selecting company: {str(e)}"}
     
+    async def refresh_token_if_needed(self, token: str) -> Optional[str]:
+        """Check if token needs refresh and refresh if necessary"""
+        try:
+            # For now, we don't have refresh token mechanism from Kledo
+            # We'll detect 401 errors and handle re-authentication at the request level
+            return token
+        except Exception as e:
+            logger.error(f"Token refresh error: {str(e)}")
+            return None
+    
     async def make_authenticated_request(self, endpoint: str, token: str, method: str = "GET", 
-                                       data: Dict = None, params: Dict = None, max_retries: int = 2) -> Dict[str, Any]:
-        """Make authenticated request with automatic token refresh"""
+                                       data: Dict = None, params: Dict = None, max_retries: int = 1) -> Dict[str, Any]:
+        """Make authenticated request with improved error handling"""
         
         for attempt in range(max_retries + 1):
             try:
-                # Get company domain
-                company_domain = self.company_mappings.get(token)
-                base_url = f"https://{company_domain}/api/v1" if company_domain else "https://api.kledo.com/api/v1"
+                # Get company domain - always use tunas-mandiri-beton for this implementation
+                base_url = f"{self.base_company_url}/api/v1"
                 
                 headers = {
                     "Authorization": f"Bearer {token}",
                     "Content-Type": "application/json",
                     "accept": "*/*",
-                    "X-APP": "finance",
-                    "X-CSRF-TOKEN": token
+                    "User-Agent": "Kledo-Dashboard/1.0"
                 }
+                
+                # Add X-CSRF-TOKEN only for state-changing operations
+                if method.upper() in ["POST", "PUT", "DELETE", "PATCH"]:
+                    headers["X-CSRF-TOKEN"] = token
+                
+                url = f"{base_url}{endpoint}"
+                logger.info(f"Making API request: {method} {url}")
                 
                 async with httpx.AsyncClient(timeout=30.0) as client:
                     if method.upper() == "GET":
-                        response = await client.get(f"{base_url}{endpoint}", headers=headers, params=params)
+                        response = await client.get(url, headers=headers, params=params)
                     elif method.upper() == "POST":
-                        response = await client.post(f"{base_url}{endpoint}", headers=headers, json=data, params=params)
+                        response = await client.post(url, headers=headers, json=data, params=params)
                     elif method.upper() == "PUT":
-                        response = await client.put(f"{base_url}{endpoint}", headers=headers, json=data, params=params)
+                        response = await client.put(url, headers=headers, json=data, params=params)
                     elif method.upper() == "DELETE":
-                        response = await client.delete(f"{base_url}{endpoint}", headers=headers, params=params)
+                        response = await client.delete(url, headers=headers, params=params)
+                    elif method.upper() == "PATCH":
+                        response = await client.patch(url, headers=headers, json=data, params=params)
                     else:
                         return {"error": "Unsupported HTTP method", "success": False}
                 
-                logger.info(f"API Request: {method} {base_url}{endpoint} - Status: {response.status_code}")
+                logger.info(f"API Response: {response.status_code} for {endpoint}")
                 
                 if response.status_code == 200:
-                    return response.json()
-                elif response.status_code == 401 and attempt < max_retries:
-                    # Token expired, try to refresh
-                    logger.warning(f"Token expired (401), attempt {attempt + 1}/{max_retries}")
+                    try:
+                        result = response.json()
+                        # Kledo API always returns JSON
+                        return result
+                    except Exception as json_error:
+                        logger.error(f"JSON parsing error: {str(json_error)}")
+                        return {
+                            "error": "Invalid JSON response",
+                            "success": False,
+                            "raw_response": response.text[:500]
+                        }
+                
+                elif response.status_code == 401:
+                    # Token expired or invalid
+                    logger.warning(f"Authentication failed (401) for {endpoint}")
                     
-                    # For now, return error - in production you'd implement token refresh
+                    # Try to get more specific error message
+                    try:
+                        error_data = response.json()
+                        error_message = error_data.get("message", "Authentication failed")
+                    except:
+                        error_message = "Authentication failed - please login again"
+                    
                     return {
-                        "error": "Authentication failed - please login again",
+                        "error": error_message,
                         "success": False,
-                        "status_code": 401
+                        "status_code": 401,
+                        "needs_reauth": True
                     }
+                
+                elif response.status_code == 404:
+                    logger.warning(f"Endpoint not found (404): {endpoint}")
+                    return {
+                        "error": f"Endpoint not found: {endpoint}",
+                        "success": False,
+                        "status_code": 404
+                    }
+                
+                elif response.status_code == 422:
+                    # Validation error
+                    try:
+                        error_data = response.json()
+                        return {
+                            "error": "Validation error",
+                            "success": False,
+                            "status_code": 422,
+                            "validation_errors": error_data
+                        }
+                    except:
+                        return {
+                            "error": "Validation error",
+                            "success": False,
+                            "status_code": 422
+                        }
+                
                 else:
-                    logger.error(f"API request failed: {response.status_code} - {response.text}")
+                    logger.error(f"API request failed: {response.status_code} - {response.text[:200]}")
                     return {
                         "error": f"API request failed: {response.status_code}",
                         "success": False,
                         "status_code": response.status_code,
-                        "message": response.text
+                        "message": response.text[:200]
                     }
                     
+            except httpx.TimeoutException:
+                logger.error(f"Request timeout (attempt {attempt + 1}) for {endpoint}")
+                if attempt == max_retries:
+                    return {
+                        "error": "Request timeout",
+                        "success": False
+                    }
+                await asyncio.sleep(2)
+                
             except Exception as e:
                 logger.error(f"Request error (attempt {attempt + 1}): {str(e)}")
                 if attempt == max_retries:
@@ -151,8 +227,6 @@ class KledoAuthManager:
                         "error": f"Connection error: {str(e)}",
                         "success": False
                     }
-                    
-                # Wait before retry
                 await asyncio.sleep(1)
         
         return {"error": "Max retries exceeded", "success": False}
@@ -177,6 +251,15 @@ class KledoAuthManager:
         except Exception as e:
             logger.error(f"Logout error: {str(e)}")
             return {"success": False, "message": f"Logout error: {str(e)}"}
+    
+    def is_authenticated(self, token: str) -> bool:
+        """Check if token is valid and not expired"""
+        if not token or token not in self.company_mappings:
+            return False
+        
+        # For now, assume token is valid if it's in our mapping
+        # In production, you'd check expiration time
+        return True
 
 # Global instance
 auth_manager = KledoAuthManager()
