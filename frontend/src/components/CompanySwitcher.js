@@ -160,10 +160,11 @@ const CompanySwitcher = ({ API, currentCompany, onCompanyChange }) => {
                     )}
                   </div>
                 </Button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {switching && (
