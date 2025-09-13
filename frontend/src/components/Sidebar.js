@@ -15,7 +15,7 @@ import {
 import { Button } from './ui/button';
 import CompanySwitcher from './CompanySwitcher';
 
-const Sidebar = ({ onLogout }) => {
+const Sidebar = ({ onLogout, API, currentCompany, onCompanyChange }) => {
   const location = useLocation();
 
   const menuItems = [
