@@ -381,6 +381,26 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
                           {contact.status === 'inactive' ? 'Tidak Aktif' : 'Aktif'}
                         </span>
                       </td>
+                      <td>
+                        <div className="flex space-x-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleEditContact(contact)}
+                            className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleDeleteContact(contact)}
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </td>
                     </tr>
                   )) : null}
                 </tbody>
