@@ -14,7 +14,7 @@ import {
 import { toast } from 'sonner';
 import axios from 'axios';
 
-const ExpensesPage = ({ API }) => {
+const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
