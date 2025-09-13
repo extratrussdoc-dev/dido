@@ -328,6 +328,7 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
                     <th className="text-left">Kategori</th>
                     <th className="text-left">Vendor</th>
                     <th className="text-left">Jumlah</th>
+                    <th className="text-left">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
