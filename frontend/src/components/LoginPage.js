@@ -34,15 +34,16 @@ const LoginPage = ({ onLogin, API }) => {
       });
 
       if (response.data.success) {
-        if (response.data.token) {
-          // Direct login success (single company)
-          toast.success('Login berhasil! Mengarahkan ke dashboard...');
-          onLogin(response.data.token);
-        } else if (response.data.companies && response.data.companies.length > 0) {
+        if (response.data.companies && response.data.companies.length > 0) {
           // Multiple companies - show selection
           setCompanies(response.data.companies);
+          setLoginToken(response.data.token); // Store the universal token
           setShowCompanySelection(true);
           toast.success('Login berhasil! Silakan pilih perusahaan.');
+        } else if (response.data.token) {
+          // Direct login success (single company or token only)
+          toast.success('Login berhasil! Mengarahkan ke dashboard...');
+          onLogin(response.data.token);
         } else {
           toast.error('Tidak ada data perusahaan yang ditemukan.');
         }
