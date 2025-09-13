@@ -418,6 +418,43 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
           )}
         </CardContent>
       </Card>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex justify-center space-x-2 mt-6">
+          <Button
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage <= 1}
+            variant="outline"
+          >
+            Previous
+          </Button>
+          <span className="flex items-center px-3 py-2 text-sm text-gray-700">
+            Page {currentPage} of {totalPages}
+          </span>
+          <Button
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage >= totalPages}
+            variant="outline"
+          >
+            Next
+          </Button>
+        </div>
+      )}
+
+      {/* Form Modal */}
+      {showForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-screen overflow-y-auto">
+            <InvoiceForm
+              invoice={editingInvoice}
+              onSave={handleFormSave}
+              onCancel={handleFormCancel}
+              isEdit={!!editingInvoice}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
