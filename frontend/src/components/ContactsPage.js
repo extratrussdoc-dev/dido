@@ -25,6 +25,11 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredContacts, setFilteredContacts] = useState([]);
+  const [showForm, setShowForm] = useState(false);
+  const [editingContact, setEditingContact] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [typeFilter, setTypeFilter] = useState('');
 
   const fetchContacts = async (showToast = false) => {
     try {
