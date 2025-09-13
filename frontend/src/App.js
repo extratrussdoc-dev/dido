@@ -61,8 +61,21 @@ function App() {
   const handleLogout = () => {
     setToken(null);
     setIsAuthenticated(false);
+    setCurrentCompany(null);
     localStorage.removeItem('kledo_token');
+    localStorage.removeItem('kledo_current_company');
+    localStorage.removeItem('kledo_companies');
     delete axios.defaults.headers.common['Authorization'];
+  };
+
+  const handleCompanyChange = (company, refresh = false) => {
+    setCurrentCompany(company);
+    localStorage.setItem('kledo_current_company', JSON.stringify(company));
+    
+    if (refresh) {
+      // Trigger data refresh in all components
+      setDataRefreshTrigger(prev => prev + 1);
+    }
   };
 
   if (loading) {
