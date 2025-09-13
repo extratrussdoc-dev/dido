@@ -89,6 +89,10 @@ class LoginResponseData(BaseModel):
     companies: Optional[List[CompanyInfo]] = None
     message: str
 
+class CompanySelectionRequest(BaseModel):
+    company_id: int
+    token: str
+
 # Authentication endpoints
 @api_router.post("/kledo/login", response_model=LoginResponseData)
 async def kledo_login(credentials: KledoLoginRequest):
