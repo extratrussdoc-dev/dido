@@ -260,7 +260,7 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredInvoices.map((invoice, index) => (
+                  {(filteredInvoices || []).map((invoice, index) => (
                     <tr key={invoice.id || index}>
                       <td className="font-medium text-blue-600">
                         {invoice.invoice_number || `INV-${index + 1}`}
