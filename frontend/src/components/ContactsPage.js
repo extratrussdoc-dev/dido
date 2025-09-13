@@ -1,0 +1,289 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { 
+  Users, 
+  Search, 
+  RefreshCw, 
+  Mail,
+  Phone,
+  Filter,
+  Building,
+  UserCheck
+} from 'lucide-react';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const ContactsPage = ({ API }) => {
+  const [contacts, setContacts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filteredContacts, setFilteredContacts] = useState([]);
+
+  const fetchContacts = async (showToast = false) => {
+    try {
+      if (showToast) setRefreshing(true);
+      
+      const response = await axios.get(`${API}/contacts`);
+      
+      if (response.data && response.data.data) {
+        setContacts(response.data.data);
+        setFilteredContacts(response.data.data);
+      } else {
+        setContacts([]);
+        setFilteredContacts([]);
+      }
+      
+      if (showToast) {
+        toast.success('Data kontak berhasil diperbarui');
+      }
+    } catch (error) {
+      console.error('Error fetching contacts:', error);
+      toast.error('Gagal memuat data kontak');
+      setContacts([]);
+      setFilteredContacts([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchContacts();
+  }, []);
+
+  useEffect(() => {
+    if (searchTerm) {
+      const filtered = contacts.filter(contact =>
+        (contact.name && contact.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (contact.email && contact.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (contact.phone && contact.phone.includes(searchTerm)) ||
+        (contact.company && contact.company.toLowerCase().includes(searchTerm.toLowerCase()))
+      );
+      setFilteredContacts(filtered);
+    } else {
+      setFilteredContacts(contacts);
+    }
+  }, [searchTerm, contacts]);
+
+  const handleRefresh = () => {
+    fetchContacts(true);
+  };
+
+  const getContactTypeColor = (type) => {
+    const typeColors = {
+      'customer': 'bg-green-100 text-green-700',
+      'vendor': 'bg-blue-100 text-blue-700',
+      'supplier': 'bg-purple-100 text-purple-700',
+      'both': 'bg-orange-100 text-orange-700'
+    };
+    return typeColors[type?.toLowerCase()] || 'bg-gray-100 text-gray-700';
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-6 fade-in">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Kontak</h1>
+            <p className="text-gray-600">Kelola customer dan vendor</p>
+          </div>
+        </div>
+        <Card className="loading-skeleton h-96"></Card>
+      </div>
+    );
+  }
+
+  const customerCount = filteredContacts.filter(c => c.type?.toLowerCase() === 'customer' || c.type?.toLowerCase() === 'both').length;
+  const vendorCount = filteredContacts.filter(c => c.type?.toLowerCase() === 'vendor' || c.type?.toLowerCase() === 'supplier' || c.type?.toLowerCase() === 'both').length;
+
+  return (
+    <div className="space-y-6 fade-in">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Kontak</h1>
+          <p className="text-gray-600">Kelola customer, vendor, dan supplier</p>
+        </div>
+        
+        <Button 
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="bg-indigo-600 hover:bg-indigo-700 text-white btn-hover"
+        >
+          <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+          {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
+        </Button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <Card className="glass-card border-0 shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 mb-1">Total Kontak</p>
+                <p className="text-2xl font-bold text-gray-900">{filteredContacts.length}</p>
+              </div>
+              <div className="p-3 rounded-xl bg-indigo-50">
+                <Users className="w-6 h-6 text-indigo-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="glass-card border-0 shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 mb-1">Customer</p>
+                <p className="text-2xl font-bold text-gray-900">{customerCount}</p>
+              </div>
+              <div className="p-3 rounded-xl bg-green-50">
+                <UserCheck className="w-6 h-6 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="glass-card border-0 shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 mb-1">Vendor</p>
+                <p className="text-2xl font-bold text-gray-900">{vendorCount}</p>
+              </div>
+              <div className="p-3 rounded-xl bg-blue-50">
+                <Building className="w-6 h-6 text-blue-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="glass-card border-0 shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 mb-1">Aktif</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {filteredContacts.filter(c => c.status !== 'inactive').length}
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-green-50">
+                <Users className="w-6 h-6 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search and Filter */}
+      <Card className="glass-card border-0 shadow-lg">
+        <CardContent className="p-6">
+          <div className="flex items-center space-x-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                placeholder="Cari berdasarkan nama, email, telepon, atau perusahaan..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 search-input"
+              />
+            </div>
+            <Button variant="outline" className="border-gray-300">
+              <Filter className="w-4 h-4 mr-2" />
+              Filter
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Data Table */}
+      <Card className="glass-card border-0 shadow-lg">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Users className="w-5 h-5 text-indigo-600" />
+            <span>Daftar Kontak</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {filteredContacts.length === 0 ? (
+            <div className="text-center py-12 text-gray-500">
+              <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+              <p className="text-lg font-medium mb-2">Tidak ada data kontak</p>
+              <p className="text-sm">Data kontak akan muncul di sini setelah tersedia</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="data-table w-full">
+                <thead>
+                  <tr>
+                    <th className="text-left">Nama</th>
+                    <th className="text-left">Perusahaan</th>
+                    <th className="text-left">Email</th>
+                    <th className="text-left">Telepon</th>
+                    <th className="text-left">Tipe</th>
+                    <th className="text-left">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredContacts.map((contact, index) => (
+                    <tr key={contact.id || index}>
+                      <td>
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                            <span className="text-indigo-600 font-medium text-sm">
+                              {contact.name ? contact.name.charAt(0).toUpperCase() : 'N'}
+                            </span>
+                          </div>
+                          <div>
+                            <p className="font-medium">{contact.name || 'N/A'}</p>
+                            {contact.code && (
+                              <p className="text-sm text-gray-500">ID: {contact.code}</p>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="flex items-center space-x-2">
+                          {contact.company && <Building className="w-4 h-4 text-gray-400" />}
+                          <span>{contact.company || '-'}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="flex items-center space-x-2">
+                          {contact.email && <Mail className="w-4 h-4 text-gray-400" />}
+                          <span className="text-blue-600">{contact.email || '-'}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="flex items-center space-x-2">
+                          {contact.phone && <Phone className="w-4 h-4 text-gray-400" />}
+                          <span>{contact.phone || '-'}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getContactTypeColor(contact.type)}`}>
+                          {contact.type || 'N/A'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`status-badge ${contact.status === 'inactive' ? 'status-overdue' : 'status-paid'}`}>
+                          {contact.status === 'inactive' ? 'Tidak Aktif' : 'Aktif'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default ContactsPage;
