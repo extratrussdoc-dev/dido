@@ -294,10 +294,10 @@ const PurchasesPage = ({ API, currentCompany, refreshTrigger }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {(filteredPurchases || []).map((purchase, index) => (
+                  {Array.isArray(filteredPurchases) ? filteredPurchases.map((purchase, index) => (
                     <tr key={purchase.id || index}>
                       <td className="font-medium text-purple-600">
-                        {purchase.invoice_number || `PUR-${index + 1}`}
+                        {purchase.ref_number || purchase.invoice_number || `PUR-${index + 1}`}
                       </td>
                       <td>
                         <div>
@@ -305,12 +305,12 @@ const PurchasesPage = ({ API, currentCompany, refreshTrigger }) => {
                           <p className="text-sm text-gray-500">{purchase.contact?.email || ''}</p>
                         </div>
                       </td>
-                      <td>{formatDate(purchase.invoice_date)}</td>
-                      <td className="font-medium">{formatCurrency(purchase.total_amount)}</td>
-                      <td>{getStatusBadge(purchase.status)}</td>
+                      <td>{formatDate(purchase.trans_date || purchase.invoice_date)}</td>
+                      <td className="font-medium">{formatCurrency(purchase.amount_after_tax || purchase.total_amount)}</td>
+                      <td>{getStatusBadge(purchase.status || (purchase.status_id === 2 ? 'paid' : 'pending'))}</td>
                       <td>{formatDate(purchase.due_date)}</td>
                     </tr>
-                  ))}
+                  )) : null}
                 </tbody>
               </table>
             </div>
