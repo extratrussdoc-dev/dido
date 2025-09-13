@@ -347,7 +347,7 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
                         </td>
                       </tr>
                     );
-                  })}
+                  }) : null}
                 </tbody>
               </table>
             </div>
