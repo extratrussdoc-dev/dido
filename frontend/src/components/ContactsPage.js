@@ -181,7 +181,7 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Aktif</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {filteredContacts.filter(c => c.status !== 'inactive').length}
+                  {(filteredContacts || []).filter(c => c.status !== 'inactive').length}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-green-50">
