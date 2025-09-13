@@ -14,8 +14,8 @@ class KledoAPITester:
         self.failed_tests = []
         self.critical_failures = []
 
-    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None):
-        """Run a single API test"""
+    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None, params=None):
+        """Run a single API test with enhanced error tracking"""
         url = f"{self.base_url}/{endpoint}"
         test_headers = {'Content-Type': 'application/json'}
         
@@ -28,12 +28,14 @@ class KledoAPITester:
         self.tests_run += 1
         print(f"\n🔍 Testing {name}...")
         print(f"   URL: {url}")
+        if params:
+            print(f"   Params: {params}")
         
         try:
             if method == 'GET':
-                response = requests.get(url, headers=test_headers, timeout=30)
+                response = requests.get(url, headers=test_headers, params=params, timeout=30)
             elif method == 'POST':
-                response = requests.post(url, json=data, headers=test_headers, timeout=30)
+                response = requests.post(url, json=data, headers=test_headers, params=params, timeout=30)
 
             print(f"   Status Code: {response.status_code}")
             
@@ -43,19 +45,43 @@ class KledoAPITester:
                 print(f"✅ Passed - {name}")
                 try:
                     response_data = response.json()
-                    if isinstance(response_data, dict) and len(str(response_data)) < 500:
-                        print(f"   Response: {json.dumps(response_data, indent=2)}")
-                    else:
-                        print(f"   Response: Large data received (length: {len(str(response_data))})")
+                    # Check for real data vs mock data indicators
+                    if isinstance(response_data, dict):
+                        if 'data' in response_data and isinstance(response_data['data'], list):
+                            data_count = len(response_data['data'])
+                            print(f"   Data Count: {data_count}")
+                            
+                            # Check for mock data patterns
+                            if data_count > 0:
+                                first_item = response_data['data'][0]
+                                if isinstance(first_item, dict):
+                                    # Look for mock patterns
+                                    mock_indicators = ['INV-2025-001', 'PT. BANGUNAN INDAH', 'testuser', 'mock']
+                                    is_mock = any(str(value).find(indicator) != -1 for value in first_item.values() for indicator in mock_indicators if isinstance(value, (str, int)))
+                                    if is_mock:
+                                        print("   ⚠️  MOCK DATA DETECTED")
+                                    else:
+                                        print("   ✅ REAL DATA CONFIRMED")
+                        
+                        if len(str(response_data)) < 800:
+                            print(f"   Response: {json.dumps(response_data, indent=2)}")
+                        else:
+                            print(f"   Response: Large data received (length: {len(str(response_data))})")
                 except:
                     print(f"   Response: Non-JSON response")
             else:
-                self.failed_tests.append({
+                failure_info = {
                     'name': name,
                     'expected': expected_status,
                     'actual': response.status_code,
                     'response': response.text[:500] if response.text else 'No response'
-                })
+                }
+                self.failed_tests.append(failure_info)
+                
+                # Track critical failures (auth, major endpoints)
+                if 'login' in name.lower() or 'auth' in name.lower() or response.status_code in [401, 403, 500, 502]:
+                    self.critical_failures.append(failure_info)
+                
                 print(f"❌ Failed - {name}")
                 print(f"   Expected: {expected_status}, Got: {response.status_code}")
                 print(f"   Response: {response.text[:200]}...")
@@ -63,21 +89,25 @@ class KledoAPITester:
             return success, response.json() if success and response.text else {}
 
         except requests.exceptions.Timeout:
-            self.failed_tests.append({
+            failure_info = {
                 'name': name,
                 'expected': expected_status,
                 'actual': 'TIMEOUT',
                 'response': 'Request timed out after 30 seconds'
-            })
+            }
+            self.failed_tests.append(failure_info)
+            self.critical_failures.append(failure_info)
             print(f"❌ Failed - {name} - Request timed out")
             return False, {}
         except Exception as e:
-            self.failed_tests.append({
+            failure_info = {
                 'name': name,
                 'expected': expected_status,
                 'actual': 'ERROR',
                 'response': str(e)
-            })
+            }
+            self.failed_tests.append(failure_info)
+            self.critical_failures.append(failure_info)
             print(f"❌ Failed - {name} - Error: {str(e)}")
             return False, {}
 
