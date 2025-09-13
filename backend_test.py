@@ -7,9 +7,12 @@ class KledoAPITester:
     def __init__(self, base_url="https://kledo-dashboard.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.token = None
+        self.companies = []
+        self.selected_company = None
         self.tests_run = 0
         self.tests_passed = 0
         self.failed_tests = []
+        self.critical_failures = []
 
     def run_test(self, name, method, endpoint, expected_status, data=None, headers=None):
         """Run a single API test"""
