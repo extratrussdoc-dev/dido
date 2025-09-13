@@ -253,43 +253,10 @@ async def kledo_logout(credentials: HTTPAuthorizationCredentials = Depends(secur
 # Dashboard endpoint
 @api_router.get("/dashboard/stats")
 async def get_dashboard_stats(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Get dashboard statistics from Kledo API"""
+    """Get dashboard statistics using CRUD manager"""
     token = credentials.credentials
-    
-    # Get various counts from different endpoints
-    stats = DashboardStats()
-    
-    # Get invoices count with proper parameters
-    invoice_params = {
-        "show_columns": "id,trans_date,due_date,status_id,contact_id,due,amount_after_tax,memo,ref_number,paid_date,payment_account",
-        "trans_type_ids": "5,250",
-        "product_category_ids": "1,2,3"
-    }
-    invoices = await make_kledo_request("/finance/invoices", token, params=invoice_params)
-    if "data" in invoices and isinstance(invoices["data"], list):
-        stats.total_invoices = len(invoices["data"])
-    
-    # Get purchases count
-    purchases = await make_kledo_request("/finance/purchases", token, params={})
-    if "data" in purchases and isinstance(purchases["data"], list):
-        stats.total_purchases = len(purchases["data"])
-    
-    # Get expenses count
-    expenses = await make_kledo_request("/finance/expenses", token, params={})
-    if "data" in expenses and isinstance(expenses["data"], list):
-        stats.total_expenses = len(expenses["data"])
-    
-    # Get contacts count
-    contacts = await make_kledo_request("/finance/contacts", token, params={})
-    if "data" in contacts and isinstance(contacts["data"], list):
-        stats.total_contacts = len(contacts["data"])
-    
-    # Get products count
-    products = await make_kledo_request("/finance/products", token, params={})
-    if "data" in products and isinstance(products["data"], list):
-        stats.total_products = len(products["data"])
-    
-    return stats
+    stats = await crud_manager.get_dashboard_stats(token)
+    return DashboardStats(**stats)
 
 # Penjualan (Sales/Invoices)
 @api_router.get("/sales/invoices")
