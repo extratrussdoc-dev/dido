@@ -53,6 +53,19 @@ const PurchasesPage = ({ API, currentCompany, refreshTrigger }) => {
     fetchPurchases();
   }, []);
 
+  // Refresh data when company changes or refresh trigger changes
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      fetchPurchases(true);
+    }
+  }, [refreshTrigger]);
+
+  useEffect(() => {
+    if (currentCompany) {
+      fetchPurchases(true);
+    }
+  }, [currentCompany]);
+
   useEffect(() => {
     if (searchTerm) {
       const filtered = purchases.filter(purchase =>
