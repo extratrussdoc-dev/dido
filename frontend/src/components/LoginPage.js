@@ -87,6 +87,7 @@ const LoginPage = ({ onLogin, API }) => {
     setShowCompanySelection(false);
     setCompanies([]);
     setSelectedCompany(null);
+    setLoginToken('');
   };
 
   if (showCompanySelection) {
