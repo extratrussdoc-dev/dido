@@ -8,8 +8,8 @@ import os
 from typing import Dict, List, Optional
 from pydantic import BaseModel
 import asyncio
-from .auth_manager import auth_manager
-from .crud_manager import crud_manager
+from auth_manager import auth_manager
+from crud_manager import crud_manager
 from dotenv import load_dotenv
 from motor.motor_asyncio import AsyncIOMotorClient
 from pathlib import Path
