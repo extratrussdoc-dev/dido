@@ -165,7 +165,7 @@ frontend:
 
   - task: "Sales page menampilkan data invoice real"
     implemented: true
-    working: false
+    working: "unknown"
     file: "/app/frontend/src/components/SalesPage.js"
     stuck_count: 1
     priority: "high"
@@ -174,6 +174,9 @@ frontend:
         - working: false
           agent: "main"
           comment: "Masih menampilkan mock data, perlu koneksi ke API real"
+        - working: "unknown"
+          agent: "main"
+          comment: "Updated backend API dengan headers yang benar (X-APP: finance, X-CSRF-TOKEN) dan query parameters sesuai curl command: show_columns, trans_type_ids, product_category_ids. Perlu testing."
 
 metadata:
   created_by: "main_agent"
