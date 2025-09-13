@@ -28,16 +28,52 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
       
       const response = await axios.get(`${API}/inventory/products`);
       
-      if (response.data && response.data.data) {
-        setProducts(response.data.data);
-        setFilteredProducts(response.data.data);
-      } else {
-        setProducts([]);
-        setFilteredProducts([]);
+      console.log('Products API Response:', response.data); // Debug log
+      
+      // Handle different response structures from Kledo API
+      let productData = [];
+      
+      if (response.data) {
+        // Check if it's the Kledo API format with nested data
+        if (response.data.data && Array.isArray(response.data.data)) {
+          productData = response.data.data;
+        }
+        // Check if it's direct array format
+        else if (Array.isArray(response.data)) {
+          productData = response.data;
+        }
+        // Check if it's wrapped in another data property
+        else if (response.data.data && response.data.data.data && Array.isArray(response.data.data.data)) {
+          productData = response.data.data.data;
+        }
+        // Fallback: try to find any array in the response
+        else {
+          const findArray = (obj) => {
+            if (Array.isArray(obj)) return obj;
+            if (typeof obj === 'object' && obj !== null) {
+              for (const key in obj) {
+                const result = findArray(obj[key]);
+                if (result) return result;
+              }
+            }
+            return [];
+          };
+          productData = findArray(response.data);
+        }
       }
       
+      // Ensure we have an array
+      if (!Array.isArray(productData)) {
+        productData = [];
+      }
+      
+      console.log('Processed product data:', productData); // Debug log
+      
+      setProducts(productData);
+      setFilteredProducts(productData);
+      
       if (showToast) {
-        toast.success('Data inventori berhasil diperbarui');
+        toast.success(`Data inventori berhasil diperbarui (${productData.length} product)`);
       }
     } catch (error) {
       console.error('Error fetching products:', error);
