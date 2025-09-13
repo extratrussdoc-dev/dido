@@ -330,10 +330,17 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
                 className="pl-10 search-input"
               />
             </div>
-            <Button variant="outline" className="border-gray-300">
-              <Filter className="w-4 h-4 mr-2" />
-              Filter
-            </Button>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            >
+              <option value="">All Status</option>
+              <option value="paid">Paid</option>
+              <option value="pending">Pending</option>
+              <option value="overdue">Overdue</option>
+              <option value="draft">Draft</option>
+            </select>
           </div>
         </CardContent>
       </Card>
