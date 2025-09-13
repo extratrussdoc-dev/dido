@@ -233,7 +233,7 @@ const PurchasesPage = ({ API, currentCompany, refreshTrigger }) => {
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Lunas</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {(filteredPurchases || []).filter(purchase => purchase.status?.toLowerCase() === 'paid').length}
+                  {Array.isArray(filteredPurchases) ? filteredPurchases.filter(purchase => purchase.status?.toLowerCase() === 'paid' || purchase.status_id === 2).length : 0}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-green-50">
