@@ -99,35 +99,33 @@ async def kledo_login(credentials: KledoLoginRequest):
                 print(f"Login response: {data}")  # Debug log
                 
                 if data.get("success"):
-                    # Check if we have companies list
-                    if "data" in data and "companies" in data["data"]:
-                        companies = []
-                        for company in data["data"]["companies"]:
-                            companies.append(CompanyInfo(
-                                id=company.get("id"),
-                                name=company.get("name", ""),
-                                domain=company.get("domain", ""),
-                                logo=company.get("logo")
-                            ))
-                        
-                        return LoginResponseData(
-                            success=True, 
-                            companies=companies, 
-                            message="Companies found. Please select a company."
-                        )
-                    
-                    # If we have direct access token (single company)
-                    elif "data" in data and "access_token" in data["data"]:
-                        token = data["data"]["access_token"]
-                        return LoginResponseData(success=True, token=token, message="Login successful")
-                    
-                    # If we have nested data structure
-                    elif "data" in data and "data" in data["data"] and "access_token" in data["data"]["data"]:
+                    # Access token is in data.data.access_token
+                    if "data" in data and "data" in data["data"] and "access_token" in data["data"]["data"]:
                         token = data["data"]["data"]["access_token"]
-                        return LoginResponseData(success=True, token=token, message="Login successful")
+                        
+                        # Check if there are multiple companies
+                        if "companies" in data["data"] and len(data["data"]["companies"]) > 1:
+                            companies = []
+                            for company in data["data"]["companies"]:
+                                companies.append(CompanyInfo(
+                                    id=company.get("company_id"),
+                                    name=company.get("name", ""),
+                                    domain=company.get("endpoint", ""),
+                                    logo=company.get("logo")
+                                ))
+                            
+                            return LoginResponseData(
+                                success=True, 
+                                companies=companies, 
+                                token=token,  # Also return token for company selection later
+                                message="Multiple companies found. Please select a company."
+                            )
+                        else:
+                            # Single company, return token directly
+                            return LoginResponseData(success=True, token=token, message="Login successful")
                     
                     else:
-                        return LoginResponseData(success=False, message="Unexpected response structure")
+                        return LoginResponseData(success=False, message="Token not found in response")
                 else:
                     return LoginResponseData(success=False, message="Invalid credentials")
             else:
