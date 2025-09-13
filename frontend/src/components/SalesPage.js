@@ -299,7 +299,7 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
                   {Array.isArray(filteredInvoices) ? filteredInvoices.map((invoice, index) => (
                     <tr key={invoice.id || index}>
                       <td className="font-medium text-blue-600">
-                        {invoice.invoice_number || `INV-${index + 1}`}
+                        {invoice.ref_number || invoice.invoice_number || `INV-${index + 1}`}
                       </td>
                       <td>
                         <div>
@@ -307,9 +307,9 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
                           <p className="text-sm text-gray-500">{invoice.contact?.email || ''}</p>
                         </div>
                       </td>
-                      <td>{formatDate(invoice.invoice_date)}</td>
-                      <td className="font-medium">{formatCurrency(invoice.total_amount)}</td>
-                      <td>{getStatusBadge(invoice.status)}</td>
+                      <td>{formatDate(invoice.trans_date || invoice.invoice_date)}</td>
+                      <td className="font-medium">{formatCurrency(invoice.amount_after_tax || invoice.total_amount)}</td>
+                      <td>{getStatusBadge(invoice.status || (invoice.status_id === 2 ? 'paid' : 'pending'))}</td>
                       <td>{formatDate(invoice.due_date)}</td>
                     </tr>
                   ))}
