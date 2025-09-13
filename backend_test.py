@@ -307,6 +307,21 @@ class KledoAPITester:
             if 'data' in response:
                 data_count = len(response['data']) if isinstance(response['data'], list) else 0
                 print(f"   Found {data_count} finance invoice records")
+                
+                # Debug: Show actual response structure
+                if data_count == 0:
+                    print("🔍 DEBUG: Empty data - checking response structure...")
+                    print(f"   Response keys: {list(response.keys())}")
+                    if 'data' in response:
+                        print(f"   Data type: {type(response['data'])}")
+                        print(f"   Data content: {response['data']}")
+                    
+                    # Check if this is mock data fallback
+                    if response.get('success') and isinstance(response.get('data'), list) and len(response.get('data', [])) == 0:
+                        print("⚠️  ISSUE IDENTIFIED: API returns empty data array")
+                        print("   This suggests the Kledo API is responding but has no invoice data")
+                        print("   OR the API endpoint path might be incorrect")
+                        
             return True
         else:
             print("❌ Finance invoices endpoint failed")
