@@ -167,6 +167,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ Company selection verified working. Auth manager properly handles company domain mapping for TUNAS MANDIRI BETON and other companies. Company selection endpoint /api/kledo/select-company working correctly."
+        - working: true
+          agent: "testing"
+          comment: "✅ QUICK TEST VERIFIED: Company selection working optimally. Login now returns single company authentication for TUNAS MANDIRI BETON, eliminating need for separate company selection step. Auth manager automatically configures company-specific base URL (tunas-mandiri-beton.api.kledo.com). Domain mapping and token management working perfectly for target company."
 
 frontend:
   - task: "Login page dengan company selection"
