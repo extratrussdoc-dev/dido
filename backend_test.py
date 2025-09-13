@@ -190,6 +190,128 @@ class KledoAPITester:
         )
         return success
 
+    def test_real_kledo_login(self):
+        """Test login with real Kledo credentials provided by user"""
+        print("\n🔐 Testing Real Kledo Login with User Credentials")
+        
+        success, response = self.run_test(
+            "Real Kledo Login",
+            "POST",
+            "kledo/login",
+            200,
+            data={"email": "ojanza@gmail.com", "password": "sandiku1"}
+        )
+        
+        if success and response.get('success'):
+            print("✅ Login successful!")
+            
+            # Check if we have companies in response
+            if 'companies' in response and response['companies']:
+                print(f"✅ Found {len(response['companies'])} companies")
+                for i, company in enumerate(response['companies']):
+                    print(f"   Company {i+1}: {company.get('name')} (ID: {company.get('id')})")
+                
+                # Store token and companies for further testing
+                self.token = response.get('token')
+                self.companies = response['companies']
+                return True, response
+            elif 'token' in response:
+                print("✅ Single company login - token received")
+                self.token = response['token']
+                return True, response
+            else:
+                print("❌ No token or companies found in response")
+                return False, response
+        else:
+            print("❌ Login failed")
+            if response:
+                print(f"   Error: {response.get('message', 'Unknown error')}")
+            return False, response
+
+    def test_company_selection(self, company_id=None):
+        """Test company selection with real token"""
+        if not self.token:
+            print("❌ No token available for company selection test")
+            return False
+            
+        if not hasattr(self, 'companies') or not self.companies:
+            print("❌ No companies available for selection")
+            return False
+            
+        # Use provided company_id or first company
+        if company_id is None:
+            company_id = self.companies[0]['id']
+            
+        print(f"\n🏢 Testing Company Selection (ID: {company_id})")
+        
+        success, response = self.run_test(
+            "Company Selection",
+            "POST",
+            "kledo/select-company",
+            200,
+            data={"company_id": company_id, "token": self.token}
+        )
+        
+        if success and response.get('success'):
+            print("✅ Company selection successful!")
+            # Update token if new one is provided
+            if 'token' in response:
+                self.token = response['token']
+            return True
+        else:
+            print("❌ Company selection failed")
+            return False
+
+    def test_sales_invoices_after_company_selection(self):
+        """Test sales/invoices endpoint after company selection"""
+        if not self.token:
+            print("❌ No token available for sales invoices test")
+            return False
+            
+        print("\n📊 Testing Sales Invoices After Company Selection")
+        
+        success, response = self.run_test(
+            "Sales Invoices (Post Company Selection)",
+            "GET",
+            "sales/invoices",
+            200
+        )
+        
+        if success:
+            print("✅ Sales invoices endpoint accessible")
+            if 'data' in response:
+                data_count = len(response['data']) if isinstance(response['data'], list) else 0
+                print(f"   Found {data_count} invoice records")
+            return True
+        else:
+            print("❌ Sales invoices endpoint failed")
+            return False
+
+    def test_finance_invoices_priority(self):
+        """Test /finance/invoices endpoint as requested priority"""
+        if not self.token:
+            print("❌ No token available for finance invoices test")
+            return False
+            
+        print("\n💰 Testing Finance Invoices (Priority Endpoint)")
+        
+        success, response = self.run_test(
+            "Finance Invoices (Priority)",
+            "GET",
+            "kledo/fetch?endpoint=/finance/invoices",
+            200
+        )
+        
+        if success:
+            print("✅ Finance invoices endpoint accessible")
+            if 'data' in response:
+                data_count = len(response['data']) if isinstance(response['data'], list) else 0
+                print(f"   Found {data_count} finance invoice records")
+            return True
+        else:
+            print("❌ Finance invoices endpoint failed")
+            return False
+
 def main():
     print("🚀 Starting Kledo API Viewer Backend Tests")
     print("=" * 60)
