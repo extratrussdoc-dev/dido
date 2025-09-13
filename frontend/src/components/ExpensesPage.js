@@ -119,7 +119,7 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
     );
   }
 
-  const totalExpenses = filteredExpenses.reduce((sum, expense) => sum + (parseFloat(expense.amount) || 0), 0);
+  const totalExpenses = (filteredExpenses || []).reduce((sum, expense) => sum + (parseFloat(expense.amount) || 0), 0);
 
   return (
     <div className="space-y-6 fade-in">
