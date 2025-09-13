@@ -195,7 +195,7 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Kategori</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {new Set(filteredProducts.map(p => p.category).filter(Boolean)).size}
+                  {new Set((filteredProducts || []).map(p => p.category).filter(Boolean)).size}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-purple-50">
