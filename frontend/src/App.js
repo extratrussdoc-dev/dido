@@ -1,53 +1,84 @@
-import { useEffect } from "react";
-import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import axios from 'axios';
+import './App.css';
+import LoginPage from './components/LoginPage';
+import Dashboard from './components/Dashboard';
+import SalesPage from './components/SalesPage';
+import PurchasesPage from './components/PurchasesPage';
+import ExpensesPage from './components/ExpensesPage';
+import ContactsPage from './components/ContactsPage';
+import InventoryPage from './components/InventoryPage';
+import ReportsPage from './components/ReportsPage';
+import Sidebar from './components/Sidebar';
+import { Toaster } from './components/ui/sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [token, setToken] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    helloWorldApi();
+    // Check if token exists in localStorage
+    const savedToken = localStorage.getItem('kledo_token');
+    if (savedToken) {
+      setToken(savedToken);
+      setIsAuthenticated(true);
+      // Set default axios authorization header
+      axios.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`;
+    }
+    setLoading(false);
   }, []);
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+  const handleLogin = (newToken) => {
+    setToken(newToken);
+    setIsAuthenticated(true);
+    localStorage.setItem('kledo_token', newToken);
+    axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+  };
 
-function App() {
+  const handleLogout = () => {
+    setToken(null);
+    setIsAuthenticated(false);
+    localStorage.removeItem('kledo_token');
+    delete axios.defaults.headers.common['Authorization'];
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <LoginPage onLogin={handleLogin} API={API} />;
+  }
+
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <div className="flex min-h-screen bg-gray-50">
+        <Sidebar onLogout={handleLogout} />
+        <main className="flex-1 ml-64 p-8">
+          <Routes>
+            <Route path="/" element={<Dashboard API={API} />} />
+            <Route path="/dashboard" element={<Dashboard API={API} />} />
+            <Route path="/sales" element={<SalesPage API={API} />} />
+            <Route path="/purchases" element={<PurchasesPage API={API} />} />
+            <Route path="/expenses" element={<ExpensesPage API={API} />} />
+            <Route path="/contacts" element={<ContactsPage API={API} />} />
+            <Route path="/inventory" element={<InventoryPage API={API} />} />
+            <Route path="/reports" element={<ReportsPage API={API} />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </main>
+        <Toaster />
+      </div>
+    </BrowserRouter>
   );
 }
 

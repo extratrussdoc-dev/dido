@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,11 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime
-
+import httpx
+import json
+from datetime import datetime, timezone
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,32 +27,173 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+security = HTTPBearer()
 
-# Define Models
-class StatusCheck(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+# Kledo API Configuration
+KLEDO_BASE_URL = "https://tunas-mandiri-beton.api.kledo.com/api/v1"
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+# Models
+class KledoLoginRequest(BaseModel):
+    email: str
+    password: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class KledoTokenResponse(BaseModel):
+    success: bool
+    token: Optional[str] = None
+    message: str
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+class DashboardStats(BaseModel):
+    total_invoices: int = 0
+    total_purchases: int = 0
+    total_expenses: int = 0
+    total_contacts: int = 0
+    total_products: int = 0
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+# Utility function to make authenticated requests to Kledo API
+async def make_kledo_request(endpoint: str, token: str, method: str = "GET", data: Dict = None):
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+    
+    async with httpx.AsyncClient() as client:
+        try:
+            if method == "GET":
+                response = await client.get(f"{KLEDO_BASE_URL}{endpoint}", headers=headers)
+            elif method == "POST":
+                response = await client.post(f"{KLEDO_BASE_URL}{endpoint}", headers=headers, json=data)
+            
+            if response.status_code == 200:
+                return response.json()
+            else:
+                return {"error": f"API Error: {response.status_code}", "detail": response.text}
+        except Exception as e:
+            return {"error": "Connection failed", "detail": str(e)}
+
+# Authentication endpoints
+@api_router.post("/kledo/login", response_model=KledoTokenResponse)
+async def kledo_login(credentials: KledoLoginRequest):
+    """Login to Kledo API and get access token"""
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                f"{KLEDO_BASE_URL}/authentication/singleLogin",
+                json={"email": credentials.email, "password": credentials.password}
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data and "data" in data["data"]:
+                    token = data["data"]["data"]["access_token"]
+                    return KledoTokenResponse(success=True, token=token, message="Login successful")
+                else:
+                    return KledoTokenResponse(success=False, message="Invalid credentials")
+            else:
+                return KledoTokenResponse(success=False, message="Login failed")
+    except Exception as e:
+        return KledoTokenResponse(success=False, message=f"Connection error: {str(e)}")
+
+# Dashboard endpoint
+@api_router.get("/dashboard/stats")
+async def get_dashboard_stats(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get dashboard statistics from Kledo API"""
+    token = credentials.credentials
+    
+    # Get various counts from different endpoints
+    stats = DashboardStats()
+    
+    # Get invoices count
+    invoices = await make_kledo_request("/finance/invoice", token)
+    if "data" in invoices and isinstance(invoices["data"], list):
+        stats.total_invoices = len(invoices["data"])
+    
+    # Get purchases count
+    purchases = await make_kledo_request("/finance/purchase/invoice", token)
+    if "data" in purchases and isinstance(purchases["data"], list):
+        stats.total_purchases = len(purchases["data"])
+    
+    # Get expenses count
+    expenses = await make_kledo_request("/finance/expense", token)
+    if "data" in expenses and isinstance(expenses["data"], list):
+        stats.total_expenses = len(expenses["data"])
+    
+    # Get contacts count
+    contacts = await make_kledo_request("/finance/contact", token)
+    if "data" in contacts and isinstance(contacts["data"], list):
+        stats.total_contacts = len(contacts["data"])
+    
+    # Get products count
+    products = await make_kledo_request("/finance/product", token)
+    if "data" in products and isinstance(products["data"], list):
+        stats.total_products = len(products["data"])
+    
+    return stats
+
+# Penjualan (Sales/Invoices)
+@api_router.get("/sales/invoices")
+async def get_sales_invoices(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get all sales invoices"""
+    token = credentials.credentials
+    result = await make_kledo_request("/finance/invoice", token)
+    return result
+
+# Pembelian (Purchases)
+@api_router.get("/purchases/invoices")
+async def get_purchase_invoices(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get all purchase invoices"""
+    token = credentials.credentials
+    result = await make_kledo_request("/finance/purchase/invoice", token)
+    return result
+
+# Biaya (Expenses)
+@api_router.get("/expenses")
+async def get_expenses(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get all expenses"""
+    token = credentials.credentials
+    result = await make_kledo_request("/finance/expense", token)
+    return result
+
+# Kontak (Contacts)
+@api_router.get("/contacts")
+async def get_contacts(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get all contacts"""
+    token = credentials.credentials
+    result = await make_kledo_request("/finance/contact", token)
+    return result
+
+# Inventori (Products)
+@api_router.get("/inventory/products")
+async def get_inventory_products(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get all products"""
+    token = credentials.credentials
+    result = await make_kledo_request("/finance/product", token)
+    return result
+
+# Bank Transactions
+@api_router.get("/bank/transactions")
+async def get_bank_transactions(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get bank transactions"""
+    token = credentials.credentials
+    result = await make_kledo_request("/finance/bank/transaction", token)
+    return result
+
+# Laporan (Reports)
+@api_router.get("/reports/finance")
+async def get_finance_reports(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get finance reports"""
+    token = credentials.credentials
+    result = await make_kledo_request("/finance/reporting", token)
+    return result
+
+# Generic endpoint to fetch any Kledo API data
+@api_router.get("/kledo/fetch")
+async def fetch_kledo_data(endpoint: str, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Generic endpoint to fetch data from any Kledo API endpoint"""
+    token = credentials.credentials
+    if not endpoint.startswith("/"):
+        endpoint = "/" + endpoint
+    result = await make_kledo_request(endpoint, token)
+    return result
 
 # Include the router in the main app
 app.include_router(api_router)
