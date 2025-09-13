@@ -9,10 +9,15 @@ import {
   FileText, 
   Calendar,
   DollarSign,
-  Filter
+  Filter,
+  Plus,
+  Edit,
+  Trash2,
+  Eye
 } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
+import InvoiceForm from './InvoiceForm';
 
 const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
   const [invoices, setInvoices] = useState([]);
