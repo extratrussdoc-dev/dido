@@ -27,16 +27,52 @@ const PurchasesPage = ({ API, currentCompany, refreshTrigger }) => {
       
       const response = await axios.get(`${API}/purchases/invoices`);
       
-      if (response.data && response.data.data) {
-        setPurchases(response.data.data);
-        setFilteredPurchases(response.data.data);
-      } else {
-        setPurchases([]);
-        setFilteredPurchases([]);
+      console.log('Purchases API Response:', response.data); // Debug log
+      
+      // Handle different response structures from Kledo API
+      let purchaseData = [];
+      
+      if (response.data) {
+        // Check if it's the Kledo API format with nested data
+        if (response.data.data && Array.isArray(response.data.data)) {
+          purchaseData = response.data.data;
+        }
+        // Check if it's direct array format
+        else if (Array.isArray(response.data)) {
+          purchaseData = response.data;
+        }
+        // Check if it's wrapped in another data property
+        else if (response.data.data && response.data.data.data && Array.isArray(response.data.data.data)) {
+          purchaseData = response.data.data.data;
+        }
+        // Fallback: try to find any array in the response
+        else {
+          const findArray = (obj) => {
+            if (Array.isArray(obj)) return obj;
+            if (typeof obj === 'object' && obj !== null) {
+              for (const key in obj) {
+                const result = findArray(obj[key]);
+                if (result) return result;
+              }
+            }
+            return [];
+          };
+          purchaseData = findArray(response.data);
+        }
       }
       
+      // Ensure we have an array
+      if (!Array.isArray(purchaseData)) {
+        purchaseData = [];
+      }
+      
+      console.log('Processed purchase data:', purchaseData); // Debug log
+      
+      setPurchases(purchaseData);
+      setFilteredPurchases(purchaseData);
+      
       if (showToast) {
-        toast.success('Data pembelian berhasil diperbarui');
+        toast.success(`Data pembelian berhasil diperbarui (${purchaseData.length} purchase)`);
       }
     } catch (error) {
       console.error('Error fetching purchases:', error);
