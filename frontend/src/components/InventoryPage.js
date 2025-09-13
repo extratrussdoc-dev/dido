@@ -54,6 +54,19 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
     fetchProducts();
   }, []);
 
+  // Refresh data when company changes or refresh trigger changes
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      fetchProducts(true);
+    }
+  }, [refreshTrigger]);
+
+  useEffect(() => {
+    if (currentCompany) {
+      fetchProducts(true);
+    }
+  }, [currentCompany]);
+
   useEffect(() => {
     if (searchTerm) {
       const filtered = products.filter(product =>
