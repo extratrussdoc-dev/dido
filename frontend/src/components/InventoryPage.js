@@ -116,11 +116,11 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
     );
   }
 
-  const totalProducts = filteredProducts.length;
-  const totalValue = filteredProducts.reduce((sum, product) => 
+  const totalProducts = (filteredProducts || []).length;
+  const totalValue = (filteredProducts || []).reduce((sum, product) => 
     sum + ((parseFloat(product.selling_price) || 0) * (parseFloat(product.stock) || 0)), 0
   );
-  const lowStockCount = filteredProducts.filter(product => 
+  const lowStockCount = (filteredProducts || []).filter(product => 
     (parseFloat(product.stock) || 0) <= (parseFloat(product.min_stock) || 5)
   ).length;
 
