@@ -27,16 +27,52 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
       
       const response = await axios.get(`${API}/expenses`);
       
-      if (response.data && response.data.data) {
-        setExpenses(response.data.data);
-        setFilteredExpenses(response.data.data);
-      } else {
-        setExpenses([]);
-        setFilteredExpenses([]);
+      console.log('Expenses API Response:', response.data); // Debug log
+      
+      // Handle different response structures from Kledo API
+      let expenseData = [];
+      
+      if (response.data) {
+        // Check if it's the Kledo API format with nested data
+        if (response.data.data && Array.isArray(response.data.data)) {
+          expenseData = response.data.data;
+        }
+        // Check if it's direct array format
+        else if (Array.isArray(response.data)) {
+          expenseData = response.data;
+        }
+        // Check if it's wrapped in another data property
+        else if (response.data.data && response.data.data.data && Array.isArray(response.data.data.data)) {
+          expenseData = response.data.data.data;
+        }
+        // Fallback: try to find any array in the response
+        else {
+          const findArray = (obj) => {
+            if (Array.isArray(obj)) return obj;
+            if (typeof obj === 'object' && obj !== null) {
+              for (const key in obj) {
+                const result = findArray(obj[key]);
+                if (result) return result;
+              }
+            }
+            return [];
+          };
+          expenseData = findArray(response.data);
+        }
       }
       
+      // Ensure we have an array
+      if (!Array.isArray(expenseData)) {
+        expenseData = [];
+      }
+      
+      console.log('Processed expense data:', expenseData); // Debug log
+      
+      setExpenses(expenseData);
+      setFilteredExpenses(expenseData);
+      
       if (showToast) {
-        toast.success('Data biaya berhasil diperbarui');
+        toast.success(`Data biaya berhasil diperbarui (${expenseData.length} expense)`);
       }
     } catch (error) {
       console.error('Error fetching expenses:', error);
