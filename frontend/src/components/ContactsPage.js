@@ -15,7 +15,7 @@ import {
 import { toast } from 'sonner';
 import axios from 'axios';
 
-const ContactsPage = ({ API }) => {
+const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
   const [contacts, setContacts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
