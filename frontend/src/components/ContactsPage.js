@@ -10,10 +10,14 @@ import {
   Phone,
   Filter,
   Building,
-  UserCheck
+  UserCheck,
+  Plus,
+  Edit,
+  Trash2
 } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
+import ContactForm from './ContactForm';
 
 const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
   const [contacts, setContacts] = useState([]);
