@@ -28,16 +28,52 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
       
       const response = await axios.get(`${API}/contacts`);
       
-      if (response.data && response.data.data) {
-        setContacts(response.data.data);
-        setFilteredContacts(response.data.data);
-      } else {
-        setContacts([]);
-        setFilteredContacts([]);
+      console.log('Contacts API Response:', response.data); // Debug log
+      
+      // Handle different response structures from Kledo API
+      let contactData = [];
+      
+      if (response.data) {
+        // Check if it's the Kledo API format with nested data
+        if (response.data.data && Array.isArray(response.data.data)) {
+          contactData = response.data.data;
+        }
+        // Check if it's direct array format
+        else if (Array.isArray(response.data)) {
+          contactData = response.data;
+        }
+        // Check if it's wrapped in another data property
+        else if (response.data.data && response.data.data.data && Array.isArray(response.data.data.data)) {
+          contactData = response.data.data.data;
+        }
+        // Fallback: try to find any array in the response
+        else {
+          const findArray = (obj) => {
+            if (Array.isArray(obj)) return obj;
+            if (typeof obj === 'object' && obj !== null) {
+              for (const key in obj) {
+                const result = findArray(obj[key]);
+                if (result) return result;
+              }
+            }
+            return [];
+          };
+          contactData = findArray(response.data);
+        }
       }
       
+      // Ensure we have an array
+      if (!Array.isArray(contactData)) {
+        contactData = [];
+      }
+      
+      console.log('Processed contact data:', contactData); // Debug log
+      
+      setContacts(contactData);
+      setFilteredContacts(contactData);
+      
       if (showToast) {
-        toast.success('Data kontak berhasil diperbarui');
+        toast.success(`Data kontak berhasil diperbarui (${contactData.length} contact)`);
       }
     } catch (error) {
       console.error('Error fetching contacts:', error);
