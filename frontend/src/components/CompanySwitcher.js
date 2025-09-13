@@ -123,10 +123,11 @@ const CompanySwitcher = ({ API, currentCompany, onCompanyChange }) => {
       </Button>
 
       {isOpen && (
-        <Card className="absolute top-full left-0 right-0 mt-2 z-50 shadow-lg border-0">
-          <CardContent className="p-2">
-            <div className="space-y-1">
-              {companies.map((company) => (
+        <div className="absolute top-full left-0 right-0 mt-2 z-50">
+          <Card className="shadow-lg border-0">
+            <CardContent className="p-2">
+              <div className="space-y-1">
+                {companies.map((company) => (
                 <Button
                   key={company.id}
                   onClick={() => handleCompanySwitch(company)}
