@@ -1,0 +1,272 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { 
+  ShoppingCart, 
+  Search, 
+  RefreshCw, 
+  FileText, 
+  Calendar,
+  DollarSign,
+  Filter
+} from 'lucide-react';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const SalesPage = ({ API }) => {
+  const [invoices, setInvoices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filteredInvoices, setFilteredInvoices] = useState([]);
+
+  const fetchInvoices = async (showToast = false) => {
+    try {
+      if (showToast) setRefreshing(true);
+      
+      const response = await axios.get(`${API}/sales/invoices`);
+      
+      if (response.data && response.data.data) {
+        setInvoices(response.data.data);
+        setFilteredInvoices(response.data.data);
+      } else {
+        setInvoices([]);
+        setFilteredInvoices([]);
+      }
+      
+      if (showToast) {
+        toast.success('Data penjualan berhasil diperbarui');
+      }
+    } catch (error) {
+      console.error('Error fetching invoices:', error);
+      toast.error('Gagal memuat data penjualan');
+      setInvoices([]);
+      setFilteredInvoices([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchInvoices();
+  }, []);
+
+  useEffect(() => {
+    if (searchTerm) {
+      const filtered = invoices.filter(invoice =>
+        (invoice.invoice_number && invoice.invoice_number.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (invoice.contact && invoice.contact.name && invoice.contact.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (invoice.contact && invoice.contact.email && invoice.contact.email.toLowerCase().includes(searchTerm.toLowerCase()))
+      );
+      setFilteredInvoices(filtered);
+    } else {
+      setFilteredInvoices(invoices);
+    }
+  }, [searchTerm, invoices]);
+
+  const handleRefresh = () => {
+    fetchInvoices(true);
+  };
+
+  const formatCurrency = (amount) => {
+    if (!amount) return 'Rp 0';
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      minimumFractionDigits: 0
+    }).format(amount);
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return '-';
+    try {
+      return new Date(dateString).toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    } catch (error) {
+      return dateString;
+    }
+  };
+
+  const getStatusBadge = (status) => {
+    const statusMap = {
+      'paid': { class: 'status-paid', text: 'Lunas' },
+      'pending': { class: 'status-pending', text: 'Pending' },
+      'overdue': { class: 'status-overdue', text: 'Jatuh Tempo' },
+      'draft': { class: 'status-pending', text: 'Draft' },
+      'sent': { class: 'status-pending', text: 'Terkirim' }
+    };
+    
+    const statusInfo = statusMap[status?.toLowerCase()] || { class: 'status-pending', text: status || 'Unknown' };
+    
+    return (
+      <span className={`status-badge ${statusInfo.class}`}>
+        {statusInfo.text}
+      </span>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-6 fade-in">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Penjualan</h1>
+            <p className="text-gray-600">Kelola invoice dan penjualan</p>
+          </div>
+        </div>
+        <Card className="loading-skeleton h-96"></Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 fade-in">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Penjualan</h1>
+          <p className="text-gray-600">Kelola invoice dan data penjualan</p>
+        </div>
+        
+        <Button 
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="bg-green-600 hover:bg-green-700 text-white btn-hover"
+        >
+          <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+          {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
+        </Button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card className="glass-card border-0 shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 mb-1">Total Invoice</p>
+                <p className="text-2xl font-bold text-gray-900">{filteredInvoices.length}</p>
+              </div>
+              <div className="p-3 rounded-xl bg-green-50">
+                <FileText className="w-6 h-6 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="glass-card border-0 shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 mb-1">Total Nilai</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {formatCurrency(filteredInvoices.reduce((sum, inv) => sum + (parseFloat(inv.total_amount) || 0), 0))}
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-blue-50">
+                <DollarSign className="w-6 h-6 text-blue-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="glass-card border-0 shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 mb-1">Lunas</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {filteredInvoices.filter(inv => inv.status?.toLowerCase() === 'paid').length}
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-green-50">
+                <ShoppingCart className="w-6 h-6 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search and Filter */}
+      <Card className="glass-card border-0 shadow-lg">
+        <CardContent className="p-6">
+          <div className="flex items-center space-x-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                placeholder="Cari berdasarkan nomor invoice, nama customer, atau email..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 search-input"
+              />
+            </div>
+            <Button variant="outline" className="border-gray-300">
+              <Filter className="w-4 h-4 mr-2" />
+              Filter
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Data Table */}
+      <Card className="glass-card border-0 shadow-lg">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <ShoppingCart className="w-5 h-5 text-green-600" />
+            <span>Daftar Invoice Penjualan</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {filteredInvoices.length === 0 ? (
+            <div className="text-center py-12 text-gray-500">
+              <FileText className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+              <p className="text-lg font-medium mb-2">Tidak ada data invoice</p>
+              <p className="text-sm">Data penjualan akan muncul di sini setelah tersedia</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="data-table w-full">
+                <thead>
+                  <tr>
+                    <th className="text-left">No. Invoice</th>
+                    <th className="text-left">Customer</th>
+                    <th className="text-left">Tanggal</th>
+                    <th className="text-left">Total</th>
+                    <th className="text-left">Status</th>
+                    <th className="text-left">Jatuh Tempo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredInvoices.map((invoice, index) => (
+                    <tr key={invoice.id || index}>
+                      <td className="font-medium text-blue-600">
+                        {invoice.invoice_number || `INV-${index + 1}`}
+                      </td>
+                      <td>
+                        <div>
+                          <p className="font-medium">{invoice.contact?.name || 'N/A'}</p>
+                          <p className="text-sm text-gray-500">{invoice.contact?.email || ''}</p>
+                        </div>
+                      </td>
+                      <td>{formatDate(invoice.invoice_date)}</td>
+                      <td className="font-medium">{formatCurrency(invoice.total_amount)}</td>
+                      <td>{getStatusBadge(invoice.status)}</td>
+                      <td>{formatDate(invoice.due_date)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default SalesPage;
