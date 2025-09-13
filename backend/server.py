@@ -50,7 +50,10 @@ class DashboardStats(BaseModel):
     total_products: int = 0
 
 # Utility function to make authenticated requests to Kledo API
-async def make_kledo_request(endpoint: str, token: str, method: str = "GET", data: Dict = None):
+async def make_kledo_request(endpoint: str, token: str, method: str = "GET", data: Dict = None, company_domain: str = None):
+    # Use company-specific domain if provided
+    base_url = f"https://{company_domain}/api/v1" if company_domain else KLEDO_BASE_URL
+    
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json"
@@ -59,9 +62,9 @@ async def make_kledo_request(endpoint: str, token: str, method: str = "GET", dat
     async with httpx.AsyncClient() as client:
         try:
             if method == "GET":
-                response = await client.get(f"{KLEDO_BASE_URL}{endpoint}", headers=headers)
+                response = await client.get(f"{base_url}{endpoint}", headers=headers)
             elif method == "POST":
-                response = await client.post(f"{KLEDO_BASE_URL}{endpoint}", headers=headers, json=data)
+                response = await client.post(f"{base_url}{endpoint}", headers=headers, json=data)
             
             if response.status_code == 200:
                 return response.json()
