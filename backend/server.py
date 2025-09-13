@@ -258,20 +258,71 @@ async def get_dashboard_stats(credentials: HTTPAuthorizationCredentials = Depend
     stats = await crud_manager.get_dashboard_stats(token)
     return DashboardStats(**stats)
 
-# Penjualan (Sales/Invoices)
+# ============ SALES/INVOICES CRUD OPERATIONS ============
+
 @api_router.get("/sales/invoices")
-async def get_sales_invoices(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Get all sales invoices with proper parameters"""
+async def get_sales_invoices(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(15, ge=1, le=100, description="Items per page"),
+    search: Optional[str] = Query(None, description="Search term"),
+    status: Optional[str] = Query(None, description="Filter by status")
+):
+    """Get sales invoices with pagination and filtering"""
     token = credentials.credentials
-    
-    # Parameters based on the curl command provided
-    params = {
-        "show_columns": "id,trans_date,due_date,status_id,contact_id,due,amount_after_tax,memo,ref_number,paid_date,payment_account",
-        "trans_type_ids": "5,250",
-        "product_category_ids": "1,2,3"
-    }
-    
-    result = await make_kledo_request("/finance/invoices", token, params=params)
+    result = await crud_manager.get_invoices(token, page, per_page, search, status)
+    return result
+
+@api_router.get("/sales/invoices/{invoice_id}")
+async def get_sales_invoice(
+    invoice_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get single sales invoice by ID"""
+    token = credentials.credentials
+    result = await crud_manager.get_invoice(token, invoice_id)
+    return result
+
+@api_router.post("/sales/invoices")
+async def create_sales_invoice(
+    invoice_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create new sales invoice"""
+    token = credentials.credentials
+    result = await crud_manager.create_invoice(token, invoice_data)
+    return result
+
+@api_router.put("/sales/invoices/{invoice_id}")
+async def update_sales_invoice(
+    invoice_id: int,
+    invoice_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update existing sales invoice"""
+    token = credentials.credentials
+    result = await crud_manager.update_invoice(token, invoice_id, invoice_data)
+    return result
+
+@api_router.delete("/sales/invoices/{invoice_id}")
+async def delete_sales_invoice(
+    invoice_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Delete sales invoice"""
+    token = credentials.credentials
+    result = await crud_manager.delete_invoice(token, invoice_id)
+    return result
+
+@api_router.post("/sales/invoices/{invoice_id}/payment")
+async def pay_sales_invoice(
+    invoice_id: int,
+    payment_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Record payment for sales invoice"""
+    token = credentials.credentials
+    result = await crud_manager.pay_invoice(token, invoice_id, payment_data)
     return result
 
 # Pembelian (Purchases)
