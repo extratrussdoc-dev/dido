@@ -4,7 +4,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { toast } from 'sonner';
-import { Eye, EyeOff, Shield, Database } from 'lucide-react';
+import { Eye, EyeOff, Shield, Database, Building } from 'lucide-react';
 import axios from 'axios';
 
 const LoginPage = ({ onLogin, API }) => {
@@ -12,6 +12,9 @@ const LoginPage = ({ onLogin, API }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [companies, setCompanies] = useState([]);
+  const [showCompanySelection, setShowCompanySelection] = useState(false);
+  const [selectedCompany, setSelectedCompany] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,9 +32,19 @@ const LoginPage = ({ onLogin, API }) => {
         password
       });
 
-      if (response.data.success && response.data.token) {
-        toast.success('Login berhasil! Mengarahkan ke dashboard...');
-        onLogin(response.data.token);
+      if (response.data.success) {
+        if (response.data.token) {
+          // Direct login success (single company)
+          toast.success('Login berhasil! Mengarahkan ke dashboard...');
+          onLogin(response.data.token);
+        } else if (response.data.companies && response.data.companies.length > 0) {
+          // Multiple companies - show selection
+          setCompanies(response.data.companies);
+          setShowCompanySelection(true);
+          toast.success('Login berhasil! Silakan pilih perusahaan.');
+        } else {
+          toast.error('Tidak ada data perusahaan yang ditemukan.');
+        }
       } else {
         toast.error(response.data.message || 'Login gagal. Periksa kredensial Anda.');
       }
@@ -42,6 +55,107 @@ const LoginPage = ({ onLogin, API }) => {
       setLoading(false);
     }
   };
+
+  const handleCompanySelect = async (company) => {
+    setSelectedCompany(company);
+    setLoading(true);
+    
+    try {
+      const response = await axios.post(`${API}/kledo/select-company`, {
+        company_id: company.id,
+        email,
+        password
+      });
+
+      if (response.data.success && response.data.token) {
+        toast.success(`Berhasil masuk ke ${company.name}!`);
+        onLogin(response.data.token);
+      } else {
+        toast.error('Gagal mengakses perusahaan. Silakan coba lagi.');
+      }
+    } catch (error) {
+      console.error('Company selection error:', error);
+      toast.error('Terjadi kesalahan saat memilih perusahaan.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBackToLogin = () => {
+    setShowCompanySelection(false);
+    setCompanies([]);
+    setSelectedCompany(null);
+  };
+
+  if (showCompanySelection) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iYSIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVHJhbnNmb3JtPSJyb3RhdGUoNDUpIj48cGF0aCBkPSJtMCAwaDQwdjQwaC00MHoiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJtMCAwaDIwdjIwaC0yMHoiIGZpbGw9InJnYmEoNTksIDEzMCwgMjQ2LCAwLjAzKSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNhKSIvPjwvc3ZnPg==')] opacity-40"></div>
+        
+        <div className="relative z-10 w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4 shadow-lg">
+              <Building className="w-8 h-8 text-white" />
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Pilih Perusahaan</h1>
+            <p className="text-gray-600">Pilih perusahaan yang ingin Anda akses</p>
+          </div>
+
+          <Card className="glass-card shadow-2xl border-0">
+            <CardHeader className="text-center pb-4">
+              <CardTitle className="text-xl font-semibold text-gray-800">Daftar Perusahaan</CardTitle>
+              <CardDescription className="text-gray-600">
+                Email: {email}
+              </CardDescription>
+            </CardHeader>
+            
+            <CardContent>
+              <div className="space-y-3">
+                {companies.map((company) => (
+                  <Button
+                    key={company.id}
+                    onClick={() => handleCompanySelect(company)}
+                    disabled={loading}
+                    variant="outline"
+                    className="w-full h-16 justify-start border-gray-300 hover:bg-blue-50 hover:border-blue-300"
+                  >
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        {company.logo ? (
+                          <img 
+                            src={company.logo} 
+                            alt={company.name}
+                            className="w-8 h-8 rounded"
+                          />
+                        ) : (
+                          <Building className="w-6 h-6 text-blue-600" />
+                        )}
+                      </div>
+                      <div className="text-left">
+                        <p className="font-medium text-gray-900">{company.name}</p>
+                        <p className="text-sm text-gray-500">{company.domain}</p>
+                      </div>
+                    </div>
+                  </Button>
+                ))}
+              </div>
+              
+              <div className="mt-6">
+                <Button
+                  onClick={handleBackToLogin}
+                  variant="ghost"
+                  className="w-full text-gray-600 hover:text-gray-800"
+                  disabled={loading}
+                >
+                  ← Kembali ke Login
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
@@ -129,7 +243,7 @@ const LoginPage = ({ onLogin, API }) => {
               <h4 className="text-sm font-medium text-blue-800 mb-2">Informasi Login:</h4>
               <ul className="text-xs text-blue-700 space-y-1">
                 <li>• Gunakan email dan password akun Kledo Anda</li>
-                <li>• Pastikan akun memiliki akses API</li>
+                <li>• Setelah login, pilih perusahaan yang ingin diakses</li>
                 <li>• Token akan disimpan untuk sesi selanjutnya</li>
               </ul>
             </div>
