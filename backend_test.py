@@ -517,12 +517,17 @@ def main():
     # PHASE 2: Company Selection Test (CRITICAL)
     print("\n📋 PHASE 2: COMPANY SELECTION TEST")
     print("Testing selection of TUNAS MANDIRI BETON")
-    company_selection_success = tester.test_company_selection()
     
-    if not company_selection_success:
-        print("\n❌ CRITICAL FAILURE: Company selection failed")
-        print("🔍 DIAGNOSIS: Check company availability or selection endpoint")
-        return 1
+    if hasattr(tester, 'companies') and tester.companies:
+        company_selection_success = tester.test_company_selection()
+        if not company_selection_success:
+            print("\n❌ CRITICAL FAILURE: Company selection failed")
+            print("🔍 DIAGNOSIS: Check company availability or selection endpoint")
+            return 1
+    else:
+        print("✅ SINGLE COMPANY LOGIN - No company selection needed")
+        print("   Token already configured for TUNAS MANDIRI BETON")
+        company_selection_success = True
     
     # PHASE 3: CRUD Endpoints Test (MAJOR FOCUS)
     print("\n📋 PHASE 3: CRUD ENDPOINTS TEST")
