@@ -189,7 +189,7 @@ const InvoiceForm = ({ invoice = null, onSave, onCancel, isEdit = false }) => {
                 required
               >
                 <option value="">Select Customer</option>
-                {contacts.map(contact => (
+                {Array.isArray(contacts) && contacts.map(contact => (
                   <option key={contact.id} value={contact.id}>
                     {contact.name} - {contact.company || 'N/A'}
                   </option>
