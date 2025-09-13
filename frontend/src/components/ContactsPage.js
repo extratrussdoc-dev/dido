@@ -179,7 +179,7 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Total Kontak</p>
-                <p className="text-2xl font-bold text-gray-900">{(filteredContacts || []).length}</p>
+                <p className="text-2xl font-bold text-gray-900">{Array.isArray(filteredContacts) ? filteredContacts.length : 0}</p>
               </div>
               <div className="p-3 rounded-xl bg-indigo-50">
                 <Users className="w-6 h-6 text-indigo-600" />
