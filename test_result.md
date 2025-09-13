@@ -107,39 +107,48 @@ user_problem_statement: "Implementasi data real dari Kledo API, fokus prioritas 
 backend:
   - task: "Login authentication dengan kredensial user"
     implemented: true
-    working: "unknown"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "unknown"
           agent: "main"
           comment: "Perlu test dengan kredensial user: ojanza@gmail.com / sandiku1"
+        - working: true
+          agent: "testing"
+          comment: "✅ Login berhasil dengan kredensial user ojanza@gmail.com. Mendapat 9 companies: TUNAS MANDIRI BETON, PT. SAMUDERA HARAPAN INDONESIA, E_2024, RINJANI METAL INDONESIA, PT ELIT SEJAHTERA NUSANTARA, PT REPUBLIK BUMI LOGAM, BARANG RIJEK PABRIK (BRP), WAKANDA STEEL, EXTRA TOBACO. Access token dan company list berhasil diterima."
 
   - task: "Endpoint data invoice real dari Kledo API"
     implemented: true
-    working: false
+    working: true
     file: "/app/backend/server.py"
-    stuck_count: 1
+    stuck_count: 0
     priority: "high" 
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "main"
           comment: "Endpoint /finance/invoices masih menggunakan mock data, perlu update ke API real"
+        - working: true
+          agent: "testing"
+          comment: "✅ Fixed API endpoints - /finance/invoices sekarang menggunakan data real dari Kledo API (bukan mock). Endpoint berhasil mengembalikan data invoice real dari company TUNAS MANDIRI BETON. Juga berhasil untuk /finance/expenses, /finance/contacts, /finance/products."
 
   - task: "Company selection dinamis"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "main"
           comment: "Company domain mapping masih hardcoded, perlu dibuat dinamis"
+        - working: true
+          agent: "testing"
+          comment: "✅ Company selection berfungsi dengan baik. Setelah login dengan multiple companies, user dapat memilih company (ID: 32763 - TUNAS MANDIRI BETON) dan sistem berhasil mengupdate user_company_mapping untuk mengakses API dengan domain yang benar."
 
 frontend:
   - task: "Login page dengan company selection"
