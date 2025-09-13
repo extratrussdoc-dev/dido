@@ -94,6 +94,40 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
     }
   };
 
+  const handleCreateExpense = () => {
+    setEditingExpense(null);
+    setShowForm(true);
+  };
+
+  const handleEditExpense = (expense) => {
+    setEditingExpense(expense);
+    setShowForm(true);
+  };
+
+  const handleDeleteExpense = async (expense) => {
+    if (window.confirm(`Are you sure you want to delete this expense?`)) {
+      try {
+        await axios.delete(`${API}/expenses/${expense.id}`);
+        toast.success('Expense deleted successfully');
+        fetchExpenses();
+      } catch (error) {
+        console.error('Error deleting expense:', error);
+        toast.error('Failed to delete expense');
+      }
+    }
+  };
+
+  const handleFormSave = (savedExpense) => {
+    fetchExpenses();
+    setShowForm(false);
+    setEditingExpense(null);
+  };
+
+  const handleFormCancel = () => {
+    setShowForm(false);
+    setEditingExpense(null);
+  };
+
   useEffect(() => {
     fetchExpenses();
   }, []);
