@@ -346,6 +346,7 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
                     <th className="text-left">Stok</th>
                     <th className="text-left">Harga Jual</th>
                     <th className="text-left">Status</th>
+                    <th className="text-left">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
