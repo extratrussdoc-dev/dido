@@ -271,7 +271,7 @@ class KledoAPITester:
             return False, response
 
     def test_company_selection(self, company_id=None):
-        """Test company selection with real token"""
+        """Test company selection - FOCUS TEST for TUNAS MANDIRI BETON"""
         if not self.token:
             print("❌ No token available for company selection test")
             return False
@@ -280,14 +280,24 @@ class KledoAPITester:
             print("❌ No companies available for selection")
             return False
             
-        # Use provided company_id or first company
-        if company_id is None:
-            company_id = self.companies[0]['id']
+        # Find TUNAS MANDIRI BETON specifically
+        tunas_company = None
+        for company in self.companies:
+            if 'TUNAS MANDIRI BETON' in company.get('name', ''):
+                tunas_company = company
+                break
+        
+        if not tunas_company:
+            print("❌ TUNAS MANDIRI BETON not found in companies list")
+            return False
             
-        print(f"\n🏢 Testing Company Selection (ID: {company_id})")
+        company_id = tunas_company['id']
+        company_name = tunas_company['name']
+        
+        print(f"\n🏢 FOCUS TEST: Company Selection - {company_name} (ID: {company_id})")
         
         success, response = self.run_test(
-            "Company Selection",
+            "Company Selection - TUNAS MANDIRI BETON",
             "POST",
             "kledo/select-company",
             200,
@@ -295,13 +305,15 @@ class KledoAPITester:
         )
         
         if success and response.get('success'):
-            print("✅ Company selection successful!")
+            print("✅ COMPANY SELECTION SUCCESS!")
+            print(f"   Selected: {company_name}")
             # Update token if new one is provided
             if 'token' in response:
                 self.token = response['token']
+            self.selected_company = tunas_company
             return True
         else:
-            print("❌ Company selection failed")
+            print("❌ CRITICAL: Company selection failed")
             return False
 
     def test_sales_invoices_after_company_selection(self):
