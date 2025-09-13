@@ -321,7 +321,7 @@ async def get_dashboard_stats(credentials: HTTPAuthorizationCredentials = Depend
 async def get_sales_invoices(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Get all sales invoices"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/invoice", token)
+    result = await make_kledo_request("/finance/invoices", token)
     return result
 
 # Pembelian (Purchases)
@@ -329,7 +329,7 @@ async def get_sales_invoices(credentials: HTTPAuthorizationCredentials = Depends
 async def get_purchase_invoices(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Get all purchase invoices"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/purchase/invoice", token)
+    result = await make_kledo_request("/finance/purchases", token)
     return result
 
 # Biaya (Expenses)
@@ -337,7 +337,7 @@ async def get_purchase_invoices(credentials: HTTPAuthorizationCredentials = Depe
 async def get_expenses(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Get all expenses"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/expense", token)
+    result = await make_kledo_request("/finance/expenses", token)
     return result
 
 # Kontak (Contacts)
@@ -345,7 +345,7 @@ async def get_expenses(credentials: HTTPAuthorizationCredentials = Depends(secur
 async def get_contacts(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Get all contacts"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/contact", token)
+    result = await make_kledo_request("/finance/contacts", token)
     return result
 
 # Inventori (Products)
@@ -353,7 +353,7 @@ async def get_contacts(credentials: HTTPAuthorizationCredentials = Depends(secur
 async def get_inventory_products(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Get all products"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/product", token)
+    result = await make_kledo_request("/finance/products", token)
     return result
 
 # Bank Transactions
