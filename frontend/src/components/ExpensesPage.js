@@ -238,7 +238,7 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredExpenses.map((expense, index) => (
+                  {(filteredExpenses || []).map((expense, index) => (
                     <tr key={expense.id || index}>
                       <td>{formatDate(expense.date || expense.created_at)}</td>
                       <td>
