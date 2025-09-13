@@ -267,7 +267,7 @@ const InvoiceForm = ({ invoice = null, onSave, onCancel, isEdit = false }) => {
                       className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                     >
                       <option value="">Select Product</option>
-                      {products.map(product => (
+                      {Array.isArray(products) && products.map(product => (
                         <option key={product.id} value={product.id}>
                           {product.name}
                         </option>
