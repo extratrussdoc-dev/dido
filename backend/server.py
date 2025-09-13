@@ -216,85 +216,43 @@ class CompanySelectionRequest(BaseModel):
     token: str
 
 # Authentication endpoints
-@api_router.post("/kledo/login", response_model=LoginResponseData)
-async def kledo_login(credentials: KledoLoginRequest):
-    """Login to Kledo API and get access token with company selection"""
-    try:
-        async with httpx.AsyncClient() as client:
-            response = await client.post(
-                f"{KLEDO_BASE_URL}/authentication/singleLogin",
-                json={"email": credentials.email, "password": credentials.password}
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                print(f"Login response: {data}")  # Debug log
-                
-                if data.get("success"):
-                    # Access token is in data.data.access_token
-                    if "data" in data and "data" in data["data"] and "access_token" in data["data"]["data"]:
-                        token = data["data"]["data"]["access_token"]
-                        
-                        # Check if there are multiple companies
-                        if "companies" in data["data"] and len(data["data"]["companies"]) > 1:
-                            companies = []
-                            for company in data["data"]["companies"]:
-                                companies.append(CompanyInfo(
-                                    id=company.get("company_id"),
-                                    name=company.get("name", ""),
-                                    domain=company.get("endpoint", ""),
-                                    logo=company.get("logo")
-                                ))
-                            
-                            return LoginResponseData(
-                                success=True, 
-                                companies=companies, 
-                                token=token,  # Also return token for company selection later
-                                message="Multiple companies found. Please select a company."
-                            )
-                        else:
-                            # Single company, return token directly
-                            return LoginResponseData(success=True, token=token, message="Login successful")
-                    
-                    else:
-                        return LoginResponseData(success=False, message="Token not found in response")
-                else:
-                    return LoginResponseData(success=False, message="Invalid credentials")
-            else:
-                return LoginResponseData(success=False, message="Login failed")
-    except Exception as e:
-        return LoginResponseData(success=False, message=f"Connection error: {str(e)}")
+@api_router.post("/kledo/login", response_model=KledoTokenResponse)
+async def kledo_login(login_request: KledoLoginRequest):
+    """Login using Kledo credentials with improved error handling"""
+    result = await auth_manager.login(login_request.email, login_request.password)
+    
+    if result["success"]:
+        return KledoTokenResponse(
+            success=True,
+            token=result["token"],
+            message=result["message"]
+        )
+    else:
+        return KledoTokenResponse(
+            success=False,
+            message=result["message"]
+        )
+
+class CompanySelectionRequest(BaseModel):
+    company_id: int
+    token: str
 
 @api_router.post("/kledo/select-company")
-async def select_company(company_data: CompanySelectionRequest):
-    """Select company and store company domain for API calls"""
-    try:
-        # Extract company info from stored companies data
-        # In a real implementation, you'd need to validate the token and get companies again
-        # For now, we'll use the company_id to determine the domain based on known company mapping
-        
-        company_domain_mapping = {
-            32763: "tunas-mandiri-beton.api.kledo.com",
-            56356: "sejahtera.api.kledo.com", 
-            108003: "extratrusslombok.api.kledo.com",
-            126118: "ptrinjanimetalindonesia.api.kledo.com",
-            131068: "ptelitsejahteraindonesia.api.kledo.com",
-            149393: "serbaserbi1.api.kledo.com",
-            151469: "barangbekasberkualitasbbb.api.kledo.com",
-            212291: "wakanda.api.kledo.com",
-            212593: "tembakau.api.kledo.com"
-        }
-        
-        if company_data.company_id not in company_domain_mapping:
-            raise HTTPException(status_code=400, detail="Invalid company ID")
-        
-        # Store company domain for this token/user (in production, use proper session management)
-        user_company_mapping[company_data.token] = company_domain_mapping[company_data.company_id]
-        
-        return {"success": True, "token": company_data.token, "message": "Company selected successfully"}
-                
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error selecting company: {str(e)}")
+async def select_company(request: CompanySelectionRequest):
+    """Select a company for the session with improved domain mapping"""
+    result = await auth_manager.select_company(request.token, request.company_id)
+    
+    if result["success"]:
+        return result
+    else:
+        raise HTTPException(status_code=400, detail=result["message"])
+
+@api_router.post("/kledo/logout")
+async def kledo_logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Logout user and clean session"""
+    token = credentials.credentials
+    result = await auth_manager.logout(token)
+    return result
 
 # Dashboard endpoint
 @api_router.get("/dashboard/stats")
