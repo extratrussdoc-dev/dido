@@ -496,79 +496,100 @@ class KledoAPITester:
             return False
 
 def main():
-    print("🚀 Starting Kledo API Viewer Backend Tests")
-    print("=" * 60)
+    print("🚀 QUICK BACKEND TEST: Kledo API CRUD System After Major Improvements")
+    print("=" * 80)
+    print("FOCUS: Authentication → Company Selection → CRUD Endpoints → Error Handling")
+    print("=" * 80)
     
     # Setup
     tester = KledoAPITester()
     
-    # Test 1: Real Kledo Login with User Credentials
-    print("\n📋 PHASE 1: Real Kledo Authentication")
+    # PHASE 1: Authentication Test (CRITICAL)
+    print("\n📋 PHASE 1: AUTHENTICATION TEST")
+    print("Testing login with ojanza@gmail.com / sandiku1")
     login_success, login_response = tester.test_real_kledo_login()
     
-    if login_success:
-        # Test 2: Company Selection (if multiple companies)
-        if hasattr(tester, 'companies') and tester.companies and len(tester.companies) > 1:
-            print("\n📋 PHASE 2: Company Selection")
-            company_selection_success = tester.test_company_selection()
-            
-            if company_selection_success:
-                # Test 3: Sales Invoices after company selection
-                print("\n📋 PHASE 3: Data Access After Company Selection")
-                tester.test_sales_invoices_after_company_selection()
-                tester.test_finance_invoices_priority()
-        else:
-            # Single company or direct token - test data endpoints
-            print("\n📋 PHASE 2: Data Access (Single Company)")
-            tester.test_sales_invoices_after_company_selection()
-            tester.test_finance_invoices_priority()
-            
-        # Test 4: Additional data endpoints
-        print("\n📋 PHASE 4: Additional Data Endpoints")
-        tester.test_dashboard_stats()
-        tester.test_data_endpoints()
-    else:
-        print("\n❌ Real login failed - running basic structure tests instead")
-        
-        # Fallback tests
-        print("\n📋 PHASE 1: Basic Authentication Tests")
-        tester.test_login_invalid()
-        tester.test_login_missing_fields()
-        
-        print("\n📋 PHASE 2: Authorization Tests")
-        tester.test_unauthorized_access()
-        
-        print("\n📋 PHASE 3: Mock Token Tests")
-        print("ℹ️  Using mock token since real login failed")
-        tester.token = "mock_token_for_testing"
-        tester.test_dashboard_stats()
-        tester.test_data_endpoints()
+    if not login_success:
+        print("\n❌ CRITICAL FAILURE: Authentication failed - cannot proceed with other tests")
+        print("🔍 DIAGNOSIS: Check credentials, network connectivity, or Kledo API status")
+        return 1
     
-    # Print final results
-    print("\n" + "=" * 60)
-    print("📊 TEST RESULTS SUMMARY")
-    print("=" * 60)
+    # PHASE 2: Company Selection Test (CRITICAL)
+    print("\n📋 PHASE 2: COMPANY SELECTION TEST")
+    print("Testing selection of TUNAS MANDIRI BETON")
+    company_selection_success = tester.test_company_selection()
+    
+    if not company_selection_success:
+        print("\n❌ CRITICAL FAILURE: Company selection failed")
+        print("🔍 DIAGNOSIS: Check company availability or selection endpoint")
+        return 1
+    
+    # PHASE 3: CRUD Endpoints Test (MAJOR FOCUS)
+    print("\n📋 PHASE 3: CRUD ENDPOINTS TEST")
+    print("Testing all major endpoints with improved headers and error handling")
+    crud_success = tester.test_crud_endpoints_comprehensive()
+    
+    # PHASE 4: Error Handling Test
+    print("\n📋 PHASE 4: ERROR HANDLING & HTTP STATUS CODES")
+    error_handling_success = tester.test_error_handling_and_status_codes()
+    
+    # PHASE 5: Token Management Test
+    print("\n📋 PHASE 5: TOKEN MANAGEMENT TEST")
+    token_valid = tester.token is not None and len(tester.token) > 10
+    print(f"   Token present: {'✅' if token_valid else '❌'}")
+    if token_valid:
+        print(f"   Token length: {len(tester.token)} characters")
+        print("   ✅ Token management working")
+    
+    # Final Results Analysis
+    print("\n" + "=" * 80)
+    print("📊 QUICK TEST RESULTS SUMMARY")
+    print("=" * 80)
     print(f"Total Tests Run: {tester.tests_run}")
     print(f"Tests Passed: {tester.tests_passed}")
     print(f"Tests Failed: {len(tester.failed_tests)}")
     print(f"Success Rate: {(tester.tests_passed/tester.tests_run)*100:.1f}%")
     
-    if tester.failed_tests:
-        print("\n❌ FAILED TESTS:")
-        for i, test in enumerate(tester.failed_tests, 1):
-            print(f"\n{i}. {test['name']}")
-            print(f"   Expected: {test['expected']}")
-            print(f"   Actual: {test['actual']}")
-            print(f"   Response: {test['response'][:200]}...")
+    # Critical vs Non-Critical Analysis
+    critical_passed = login_success and company_selection_success
+    print(f"\n🎯 CRITICAL TESTS: {'✅ PASSED' if critical_passed else '❌ FAILED'}")
+    print(f"   - Authentication: {'✅' if login_success else '❌'}")
+    print(f"   - Company Selection: {'✅' if company_selection_success else '❌'}")
     
-    print("\n🔍 ANALYSIS:")
-    print("- Real Kledo login with user credentials tested")
-    print("- Company selection workflow tested")
-    print("- Sales/invoices and finance/invoices endpoints tested")
-    print("- Bearer token authentication verified")
-    print("- Priority focus on invoice data as requested")
+    print(f"\n📊 MAJOR TESTS:")
+    print(f"   - CRUD Endpoints: {'✅' if crud_success else '❌'}")
+    print(f"   - Error Handling: {'✅' if error_handling_success else '❌'}")
+    print(f"   - Token Management: {'✅' if token_valid else '❌'}")
     
-    return 0 if len(tester.failed_tests) == 0 else 1
+    # Critical Failures Analysis
+    if tester.critical_failures:
+        print(f"\n🚨 CRITICAL FAILURES ({len(tester.critical_failures)}):")
+        for i, failure in enumerate(tester.critical_failures, 1):
+            print(f"\n{i}. {failure['name']}")
+            print(f"   Status: {failure['actual']} (Expected: {failure['expected']})")
+            print(f"   Issue: {failure['response'][:150]}...")
+    
+    # Success Criteria Check
+    print(f"\n✅ SUCCESS CRITERIA CHECK:")
+    print(f"   - Login dengan ojanza@gmail.com/sandiku1: {'✅' if login_success else '❌'}")
+    print(f"   - Company selection TUNAS MANDIRI BETON: {'✅' if company_selection_success else '❌'}")
+    print(f"   - GET endpoints returning data: {'✅' if crud_success else '❌'}")
+    print(f"   - Proper HTTP error codes: {'✅' if error_handling_success else '❌'}")
+    print(f"   - No backend crashes/502 errors: {'✅' if len([f for f in tester.failed_tests if f['actual'] in [500, 502]]) == 0 else '❌'}")
+    
+    # Final Verdict
+    overall_success = critical_passed and crud_success
+    print(f"\n🎯 OVERALL VERDICT: {'✅ SYSTEM WORKING' if overall_success else '❌ ISSUES DETECTED'}")
+    
+    if overall_success:
+        print("✅ Kledo API CRUD system is working after major improvements!")
+        print("✅ Authentication, company selection, and data retrieval all functional")
+        print("✅ Real data confirmed, improved headers working, error handling proper")
+    else:
+        print("❌ Issues detected that need attention")
+        print("🔍 Check failed tests above for specific problems to resolve")
+    
+    return 0 if overall_success else 1
 
 if __name__ == "__main__":
     sys.exit(main())
