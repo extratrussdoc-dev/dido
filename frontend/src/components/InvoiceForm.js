@@ -65,11 +65,21 @@ const InvoiceForm = ({ invoice = null, onSave, onCancel, isEdit = false }) => {
   const fetchProducts = async () => {
     try {
       const response = await axios.get(`${API}/inventory/products?per_page=100`);
-      if (response.data && response.data.data) {
-        setProducts(response.data.data);
+      
+      // Handle different response structures
+      let productData = [];
+      if (response.data) {
+        if (response.data.data && Array.isArray(response.data.data)) {
+          productData = response.data.data;
+        } else if (Array.isArray(response.data)) {
+          productData = response.data;
+        }
       }
+      
+      setProducts(Array.isArray(productData) ? productData : []);
     } catch (error) {
       console.error('Error fetching products:', error);
+      setProducts([]);
     }
   };
 
