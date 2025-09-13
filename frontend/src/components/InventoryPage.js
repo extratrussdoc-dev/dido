@@ -152,13 +152,13 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
     );
   }
 
-  const totalProducts = (filteredProducts || []).length;
-  const totalValue = (filteredProducts || []).reduce((sum, product) => 
-    sum + ((parseFloat(product.selling_price) || 0) * (parseFloat(product.stock) || 0)), 0
-  );
-  const lowStockCount = (filteredProducts || []).filter(product => 
-    (parseFloat(product.stock) || 0) <= (parseFloat(product.min_stock) || 5)
-  ).length;
+  const totalProducts = Array.isArray(filteredProducts) ? filteredProducts.length : 0;
+  const totalValue = Array.isArray(filteredProducts) ? filteredProducts.reduce((sum, product) => 
+    sum + ((parseFloat(product.selling_price || product.price) || 0) * (parseFloat(product.stock || product.qty) || 0)), 0
+  ) : 0;
+  const lowStockCount = Array.isArray(filteredProducts) ? filteredProducts.filter(product => 
+    (parseFloat(product.stock || product.qty) || 0) <= (parseFloat(product.min_stock) || 5)
+  ).length : 0;
 
   return (
     <div className="space-y-6 fade-in">
