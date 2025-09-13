@@ -235,7 +235,7 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Lunas</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {(filteredInvoices || []).filter(inv => inv.status?.toLowerCase() === 'paid').length}
+                  {Array.isArray(filteredInvoices) ? filteredInvoices.filter(inv => inv.status?.toLowerCase() === 'paid' || inv.status_id === 2).length : 0}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-green-50">
