@@ -27,16 +27,52 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
       
       const response = await axios.get(`${API}/sales/invoices`);
       
-      if (response.data && response.data.data) {
-        setInvoices(response.data.data);
-        setFilteredInvoices(response.data.data);
-      } else {
-        setInvoices([]);
-        setFilteredInvoices([]);
+      console.log('API Response:', response.data); // Debug log
+      
+      // Handle different response structures from Kledo API
+      let invoiceData = [];
+      
+      if (response.data) {
+        // Check if it's the Kledo API format with nested data
+        if (response.data.data && Array.isArray(response.data.data)) {
+          invoiceData = response.data.data;
+        }
+        // Check if it's direct array format
+        else if (Array.isArray(response.data)) {
+          invoiceData = response.data;
+        }
+        // Check if it's wrapped in another data property
+        else if (response.data.data && response.data.data.data && Array.isArray(response.data.data.data)) {
+          invoiceData = response.data.data.data;
+        }
+        // Fallback: try to find any array in the response
+        else {
+          const findArray = (obj) => {
+            if (Array.isArray(obj)) return obj;
+            if (typeof obj === 'object' && obj !== null) {
+              for (const key in obj) {
+                const result = findArray(obj[key]);
+                if (result) return result;
+              }
+            }
+            return [];
+          };
+          invoiceData = findArray(response.data);
+        }
       }
       
+      // Ensure we have an array
+      if (!Array.isArray(invoiceData)) {
+        invoiceData = [];
+      }
+      
+      console.log('Processed invoice data:', invoiceData); // Debug log
+      
+      setInvoices(invoiceData);
+      setFilteredInvoices(invoiceData);
+      
       if (showToast) {
-        toast.success('Data penjualan berhasil diperbarui');
+        toast.success(`Data penjualan berhasil diperbarui (${invoiceData.length} invoice)`);
       }
     } catch (error) {
       console.error('Error fetching invoices:', error);
