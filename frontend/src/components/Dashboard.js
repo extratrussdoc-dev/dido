@@ -15,7 +15,7 @@ import { Button } from './ui/button';
 import { toast } from 'sonner';
 import axios from 'axios';
 
-const Dashboard = ({ API }) => {
+const Dashboard = ({ API, currentCompany, refreshTrigger }) => {
   const [stats, setStats] = useState({
     total_invoices: 0,
     total_purchases: 0,
