@@ -205,14 +205,23 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
           </p>
         </div>
         
-        <Button 
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white btn-hover"
-        >
-          <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
-          {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
-        </Button>
+        <div className="flex space-x-3">
+          <Button 
+            onClick={handleCreateContact}
+            className="bg-blue-600 hover:bg-blue-700 text-white btn-hover"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Create Contact
+          </Button>
+          <Button 
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white btn-hover"
+          >
+            <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
