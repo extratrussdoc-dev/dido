@@ -49,6 +49,19 @@ const Dashboard = ({ API, currentCompany, refreshTrigger }) => {
     fetchDashboardStats();
   }, []);
 
+  // Refresh data when company changes or refresh trigger changes
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      fetchDashboardStats(true);
+    }
+  }, [refreshTrigger]);
+
+  useEffect(() => {
+    if (currentCompany) {
+      fetchDashboardStats(true);
+    }
+  }, [currentCompany]);
+
   const handleRefresh = () => {
     fetchDashboardStats(true);
   };
