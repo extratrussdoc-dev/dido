@@ -202,7 +202,7 @@ const PurchasesPage = ({ API, currentCompany, refreshTrigger }) => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Total Pembelian</p>
-                <p className="text-2xl font-bold text-gray-900">{(filteredPurchases || []).length}</p>
+                <p className="text-2xl font-bold text-gray-900">{Array.isArray(filteredPurchases) ? filteredPurchases.length : 0}</p>
               </div>
               <div className="p-3 rounded-xl bg-purple-50">
                 <Package className="w-6 h-6 text-purple-600" />
