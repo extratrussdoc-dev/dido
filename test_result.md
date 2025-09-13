@@ -158,6 +158,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ Company selection berfungsi dengan baik. Setelah login dengan multiple companies, user dapat memilih company (ID: 32763 - TUNAS MANDIRI BETON) dan sistem berhasil mengupdate user_company_mapping untuk mengakses API dengan domain yang benar."
+        - working: true
+          agent: "testing"
+          comment: "✅ Company selection verified working. Auth manager properly handles company domain mapping for TUNAS MANDIRI BETON and other companies. Company selection endpoint /api/kledo/select-company working correctly."
 
 frontend:
   - task: "Login page dengan company selection"
