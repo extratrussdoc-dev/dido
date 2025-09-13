@@ -93,17 +93,22 @@ function App() {
   return (
     <BrowserRouter>
       <div className="flex min-h-screen bg-gray-50">
-        <Sidebar onLogout={handleLogout} />
+        <Sidebar 
+          onLogout={handleLogout} 
+          API={API}
+          currentCompany={currentCompany}
+          onCompanyChange={handleCompanyChange}
+        />
         <main className="flex-1 ml-64 p-8">
           <Routes>
-            <Route path="/" element={<Dashboard API={API} />} />
-            <Route path="/dashboard" element={<Dashboard API={API} />} />
-            <Route path="/sales" element={<SalesPage API={API} />} />
-            <Route path="/purchases" element={<PurchasesPage API={API} />} />
-            <Route path="/expenses" element={<ExpensesPage API={API} />} />
-            <Route path="/contacts" element={<ContactsPage API={API} />} />
-            <Route path="/inventory" element={<InventoryPage API={API} />} />
-            <Route path="/reports" element={<ReportsPage API={API} />} />
+            <Route path="/" element={<Dashboard API={API} currentCompany={currentCompany} refreshTrigger={dataRefreshTrigger} />} />
+            <Route path="/dashboard" element={<Dashboard API={API} currentCompany={currentCompany} refreshTrigger={dataRefreshTrigger} />} />
+            <Route path="/sales" element={<SalesPage API={API} currentCompany={currentCompany} refreshTrigger={dataRefreshTrigger} />} />
+            <Route path="/purchases" element={<PurchasesPage API={API} currentCompany={currentCompany} refreshTrigger={dataRefreshTrigger} />} />
+            <Route path="/expenses" element={<ExpensesPage API={API} currentCompany={currentCompany} refreshTrigger={dataRefreshTrigger} />} />
+            <Route path="/contacts" element={<ContactsPage API={API} currentCompany={currentCompany} refreshTrigger={dataRefreshTrigger} />} />
+            <Route path="/inventory" element={<InventoryPage API={API} currentCompany={currentCompany} refreshTrigger={dataRefreshTrigger} />} />
+            <Route path="/reports" element={<ReportsPage API={API} currentCompany={currentCompany} refreshTrigger={dataRefreshTrigger} />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </main>
