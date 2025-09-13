@@ -329,7 +329,7 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
                         </span>
                       </td>
                     </tr>
-                  ))}
+                  )) : null}
                 </tbody>
               </table>
             </div>
