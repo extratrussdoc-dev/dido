@@ -381,12 +381,60 @@ async def delete_purchase_invoice(
     result = await crud_manager.delete_purchase_invoice(token, invoice_id)
     return result
 
-# Biaya (Expenses)
+# ============ EXPENSES CRUD OPERATIONS ============
+
 @api_router.get("/expenses")
-async def get_expenses(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Get all expenses"""
+async def get_expenses(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(15, ge=1, le=100, description="Items per page"),
+    search: Optional[str] = Query(None, description="Search term"),
+    category: Optional[str] = Query(None, description="Filter by category")
+):
+    """Get expenses with pagination and filtering"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/expenses", token, params={})
+    result = await crud_manager.get_expenses(token, page, per_page, search, category)
+    return result
+
+@api_router.get("/expenses/{expense_id}")
+async def get_expense(
+    expense_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get single expense by ID"""
+    token = credentials.credentials
+    result = await crud_manager.get_expense(token, expense_id)
+    return result
+
+@api_router.post("/expenses")
+async def create_expense(
+    expense_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create new expense"""
+    token = credentials.credentials
+    result = await crud_manager.create_expense(token, expense_data)
+    return result
+
+@api_router.put("/expenses/{expense_id}")
+async def update_expense(
+    expense_id: int,
+    expense_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update existing expense"""
+    token = credentials.credentials
+    result = await crud_manager.update_expense(token, expense_id, expense_data)
+    return result
+
+@api_router.delete("/expenses/{expense_id}")
+async def delete_expense(
+    expense_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Delete expense"""
+    token = credentials.credentials
+    result = await crud_manager.delete_expense(token, expense_id)
     return result
 
 # Kontak (Contacts)
