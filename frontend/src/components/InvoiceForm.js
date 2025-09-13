@@ -44,11 +44,21 @@ const InvoiceForm = ({ invoice = null, onSave, onCancel, isEdit = false }) => {
   const fetchContacts = async () => {
     try {
       const response = await axios.get(`${API}/contacts?per_page=100`);
-      if (response.data && response.data.data) {
-        setContacts(response.data.data);
+      
+      // Handle different response structures
+      let contactData = [];
+      if (response.data) {
+        if (response.data.data && Array.isArray(response.data.data)) {
+          contactData = response.data.data;
+        } else if (Array.isArray(response.data)) {
+          contactData = response.data;
+        }
       }
+      
+      setContacts(Array.isArray(contactData) ? contactData : []);
     } catch (error) {
       console.error('Error fetching contacts:', error);
+      setContacts([]);
     }
   };
 
