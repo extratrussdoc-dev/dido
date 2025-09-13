@@ -118,7 +118,12 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Kontak</h1>
-          <p className="text-gray-600">Kelola customer, vendor, dan supplier</p>
+          <p className="text-gray-600">
+            Kelola customer, vendor, dan supplier
+            {currentCompany && (
+              <span className="text-indigo-600 font-medium"> - {currentCompany.name}</span>
+            )}
+          </p>
         </div>
         
         <Button 
