@@ -189,6 +189,7 @@ metadata:
 
 test_plan:
   current_focus:
+    - "Endpoint data invoice real dari Kledo API"
     - "Sales page menampilkan data invoice real"
   stuck_tasks: []
   test_all: false
