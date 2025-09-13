@@ -181,7 +181,7 @@ const PurchasesPage = ({ API, currentCompany, refreshTrigger }) => {
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Total Nilai</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {formatCurrency(filteredPurchases.reduce((sum, purchase) => sum + (parseFloat(purchase.total_amount) || 0), 0))}
+                  {formatCurrency((filteredPurchases || []).reduce((sum, purchase) => sum + (parseFloat(purchase.total_amount) || 0), 0))}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-blue-50">
