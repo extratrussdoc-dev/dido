@@ -361,7 +361,7 @@ async def get_inventory_products(credentials: HTTPAuthorizationCredentials = Dep
 async def get_bank_transactions(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Get bank transactions"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/bank/transaction", token)
+    result = await make_kledo_request("/finance/bank/transactions", token)
     return result
 
 # Laporan (Reports)
@@ -369,7 +369,7 @@ async def get_bank_transactions(credentials: HTTPAuthorizationCredentials = Depe
 async def get_finance_reports(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Get finance reports"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/reporting", token)
+    result = await make_kledo_request("/finance/reports", token)
     return result
 
 # Generic endpoint to fetch any Kledo API data
