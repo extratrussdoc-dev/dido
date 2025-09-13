@@ -402,7 +402,7 @@ async def fetch_kledo_data(endpoint: str, credentials: HTTPAuthorizationCredenti
     token = credentials.credentials
     if not endpoint.startswith("/"):
         endpoint = "/" + endpoint
-    result = await make_kledo_request(endpoint, token)
+    result = await make_kledo_request(endpoint, token, params={})
     return result
 
 # Include the router in the main app
