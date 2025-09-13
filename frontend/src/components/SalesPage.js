@@ -249,14 +249,23 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
           </p>
         </div>
         
-        <Button 
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="bg-green-600 hover:bg-green-700 text-white btn-hover"
-        >
-          <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
-          {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
-        </Button>
+        <div className="flex space-x-3">
+          <Button 
+            onClick={handleCreateInvoice}
+            className="bg-blue-600 hover:bg-blue-700 text-white btn-hover"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Create Invoice
+          </Button>
+          <Button 
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="bg-green-600 hover:bg-green-700 text-white btn-hover"
+          >
+            <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
