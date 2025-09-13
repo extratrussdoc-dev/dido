@@ -53,6 +53,19 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
     fetchExpenses();
   }, []);
 
+  // Refresh data when company changes or refresh trigger changes
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      fetchExpenses(true);
+    }
+  }, [refreshTrigger]);
+
+  useEffect(() => {
+    if (currentCompany) {
+      fetchExpenses(true);
+    }
+  }, [currentCompany]);
+
   useEffect(() => {
     if (searchTerm) {
       const filtered = expenses.filter(expense =>
