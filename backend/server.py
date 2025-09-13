@@ -329,9 +329,17 @@ async def get_dashboard_stats(credentials: HTTPAuthorizationCredentials = Depend
 # Penjualan (Sales/Invoices)
 @api_router.get("/sales/invoices")
 async def get_sales_invoices(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Get all sales invoices"""
+    """Get all sales invoices with proper parameters"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/invoices", token)
+    
+    # Parameters based on the curl command provided
+    params = {
+        "show_columns": "id,trans_date,due_date,status_id,contact_id,due,amount_after_tax,memo,ref_number,paid_date,payment_account",
+        "trans_type_ids": "5,250",
+        "product_category_ids": "1,2,3"
+    }
+    
+    result = await make_kledo_request("/finance/invoices", token, params=params)
     return result
 
 # Pembelian (Purchases)
