@@ -95,6 +95,40 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
     }
   };
 
+  const handleCreateContact = () => {
+    setEditingContact(null);
+    setShowForm(true);
+  };
+
+  const handleEditContact = (contact) => {
+    setEditingContact(contact);
+    setShowForm(true);
+  };
+
+  const handleDeleteContact = async (contact) => {
+    if (window.confirm(`Are you sure you want to delete contact ${contact.name}?`)) {
+      try {
+        await axios.delete(`${API}/contacts/${contact.id}`);
+        toast.success('Contact deleted successfully');
+        fetchContacts();
+      } catch (error) {
+        console.error('Error deleting contact:', error);
+        toast.error('Failed to delete contact');
+      }
+    }
+  };
+
+  const handleFormSave = (savedContact) => {
+    fetchContacts();
+    setShowForm(false);
+    setEditingContact(null);
+  };
+
+  const handleFormCancel = () => {
+    setShowForm(false);
+    setEditingContact(null);
+  };
+
   useEffect(() => {
     fetchContacts();
   }, []);
