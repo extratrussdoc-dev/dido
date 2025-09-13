@@ -498,31 +498,25 @@ async def delete_inventory_product(
     result = await crud_manager.delete_product(token, product_id)
     return result
 
-# Bank Transactions
-@api_router.get("/bank/transactions")
-async def get_bank_transactions(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Get bank transactions"""
-    token = credentials.credentials
-    result = await make_kledo_request("/finance/bank/transactions", token, params={})
-    return result
+# ============ ADDITIONAL ENDPOINTS ============
 
-# Laporan (Reports)
+@api_router.get("/bank/transactions")
+async def get_bank_transactions(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(15, ge=1, le=100)
+):
+    """Get bank transactions (placeholder - implement based on Kledo API)"""
+    token = credentials.credentials
+    # TODO: Implement using auth_manager when bank transaction endpoints are available
+    return {"data": [], "message": "Bank transactions endpoint not yet implemented"}
+
 @api_router.get("/reports/finance")
 async def get_finance_reports(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Get finance reports"""
+    """Get finance reports (placeholder - implement based on Kledo API)"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/reports", token, params={})
-    return result
-
-# Generic endpoint to fetch any Kledo API data
-@api_router.get("/kledo/fetch")
-async def fetch_kledo_data(endpoint: str, credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Generic endpoint to fetch data from any Kledo API endpoint"""
-    token = credentials.credentials
-    if not endpoint.startswith("/"):
-        endpoint = "/" + endpoint
-    result = await make_kledo_request(endpoint, token, params={})
-    return result
+    # TODO: Implement using auth_manager when reporting endpoints are available
+    return {"data": [], "message": "Finance reports endpoint not yet implemented"}
 
 # Include the router in the main app
 app.include_router(api_router)
