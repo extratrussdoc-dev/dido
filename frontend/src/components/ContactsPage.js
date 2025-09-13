@@ -54,6 +54,19 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
     fetchContacts();
   }, []);
 
+  // Refresh data when company changes or refresh trigger changes
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      fetchContacts(true);
+    }
+  }, [refreshTrigger]);
+
+  useEffect(() => {
+    if (currentCompany) {
+      fetchContacts(true);
+    }
+  }, [currentCompany]);
+
   useEffect(() => {
     if (searchTerm) {
       const filtered = contacts.filter(contact =>
