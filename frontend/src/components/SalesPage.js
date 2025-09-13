@@ -371,6 +371,7 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
                     <th className="text-left">Total</th>
                     <th className="text-left">Status</th>
                     <th className="text-left">Jatuh Tempo</th>
+                    <th className="text-left">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -389,6 +390,26 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
                       <td className="font-medium">{formatCurrency(invoice.amount_after_tax || invoice.total_amount)}</td>
                       <td>{getStatusBadge(invoice.status || (invoice.status_id === 2 ? 'paid' : 'pending'))}</td>
                       <td>{formatDate(invoice.due_date)}</td>
+                      <td>
+                        <div className="flex space-x-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleEditInvoice(invoice)}
+                            className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleDeleteInvoice(invoice)}
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </td>
                     </tr>
                   )) : null}
                 </tbody>
