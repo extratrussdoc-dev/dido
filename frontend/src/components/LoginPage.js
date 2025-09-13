@@ -13,6 +13,7 @@ const LoginPage = ({ onLogin, API }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [companies, setCompanies] = useState([]);
+  const [loginToken, setLoginToken] = useState(''); // Store token from login
   const [showCompanySelection, setShowCompanySelection] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState(null);
 
