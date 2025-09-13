@@ -312,7 +312,7 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
                       <td>{getStatusBadge(invoice.status || (invoice.status_id === 2 ? 'paid' : 'pending'))}</td>
                       <td>{formatDate(invoice.due_date)}</td>
                     </tr>
-                  ))}
+                  )) : null}
                 </tbody>
               </table>
             </div>
