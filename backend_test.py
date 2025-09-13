@@ -180,32 +180,90 @@ class KledoAPITester:
         
         return success
 
-    def test_data_endpoints(self):
-        """Test all data endpoints"""
+    def test_crud_endpoints_comprehensive(self):
+        """FOCUS TEST: Comprehensive CRUD endpoints testing with improved headers"""
         if not self.token:
-            print("❌ No token available for data endpoint tests")
+            print("❌ No token available for CRUD endpoint tests")
             return False
             
-        endpoints = [
-            ("Sales Invoices", "sales/invoices"),
-            ("Purchase Invoices", "purchases/invoices"),
-            ("Expenses", "expenses"),
-            ("Contacts", "contacts"),
-            ("Inventory Products", "inventory/products"),
-            ("Bank Transactions", "bank/transactions"),
-            ("Finance Reports", "reports/finance")
+        print("\n📊 FOCUS TEST: CRUD Endpoints with Improved Headers & Error Handling")
+        
+        # Priority endpoints from review request
+        priority_endpoints = [
+            ("Sales Invoices", "sales/invoices", {"page": 1, "per_page": 15}),
+            ("Purchase Invoices", "purchases/invoices", {"page": 1, "per_page": 15}),
+            ("Expenses", "expenses", {"page": 1, "per_page": 15}),
+            ("Contacts", "contacts", {"page": 1, "per_page": 15}),
+            ("Inventory Products", "inventory/products", {"page": 1, "per_page": 15}),
+            ("Dashboard Stats", "dashboard/stats", None)
         ]
         
         all_passed = True
-        for name, endpoint in endpoints:
+        real_data_count = 0
+        
+        for name, endpoint, params in priority_endpoints:
+            print(f"\n🔍 Testing {name} with pagination & filtering...")
             success, response = self.run_test(
-                name,
+                f"{name} (CRUD Focus)",
                 "GET",
                 endpoint,
-                200
+                200,
+                params=params
             )
-            if not success:
+            
+            if success:
+                # Verify real data vs mock data
+                if 'data' in response and isinstance(response['data'], list):
+                    data_items = response['data']
+                    if len(data_items) > 0:
+                        # Check for real data indicators
+                        first_item = data_items[0]
+                        mock_patterns = ['INV-2025-001', 'PT. BANGUNAN INDAH', 'testuser', 'mock']
+                        is_mock = any(str(value).find(pattern) != -1 for value in first_item.values() for pattern in mock_patterns if isinstance(value, (str, int)))
+                        
+                        if not is_mock:
+                            real_data_count += 1
+                            print(f"   ✅ REAL DATA CONFIRMED for {name}")
+                        else:
+                            print(f"   ⚠️  MOCK DATA DETECTED for {name}")
+                    else:
+                        print(f"   ℹ️  Empty data array for {name}")
+                
+                # Test pagination if supported
+                if params and 'page' in params:
+                    print(f"   Testing pagination for {name}...")
+                    page2_params = params.copy()
+                    page2_params['page'] = 2
+                    page2_success, page2_response = self.run_test(
+                        f"{name} Page 2",
+                        "GET",
+                        endpoint,
+                        200,
+                        params=page2_params
+                    )
+                    if page2_success:
+                        print(f"   ✅ Pagination working for {name}")
+                    
+                # Test search if supported
+                if endpoint in ['sales/invoices', 'purchases/invoices', 'contacts']:
+                    search_params = params.copy() if params else {}
+                    search_params['search'] = 'test'
+                    search_success, search_response = self.run_test(
+                        f"{name} Search",
+                        "GET",
+                        endpoint,
+                        200,
+                        params=search_params
+                    )
+                    if search_success:
+                        print(f"   ✅ Search functionality working for {name}")
+            else:
                 all_passed = False
+                
+        print(f"\n📈 CRUD ENDPOINTS SUMMARY:")
+        print(f"   Total endpoints tested: {len(priority_endpoints)}")
+        print(f"   Endpoints with real data: {real_data_count}")
+        print(f"   All endpoints accessible: {'✅ YES' if all_passed else '❌ NO'}")
                 
         return all_passed
 
