@@ -122,11 +122,11 @@ backend:
 
   - task: "Endpoint data invoice real dari Kledo API"
     implemented: true
-    working: true
+    working: "unknown"
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high" 
-    needs_retesting: false
+    needs_retesting: true
     status_history:
         - working: false
           agent: "main"
@@ -134,6 +134,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ Fixed API endpoints - /finance/invoices sekarang menggunakan data real dari Kledo API (bukan mock). Endpoint berhasil mengembalikan data invoice real dari company TUNAS MANDIRI BETON. Juga berhasil untuk /finance/expenses, /finance/contacts, /finance/products."
+        - working: "unknown"
+          agent: "main"
+          comment: "MAJOR UPDATE: Fixed make_kledo_request dengan headers yang benar berdasarkan curl command user: X-APP: finance, X-CSRF-TOKEN, accept: */*. Added proper query parameters untuk invoices: show_columns, trans_type_ids, product_category_ids. Perlu testing ulang semua endpoints."
 
   - task: "Company selection dinamis"
     implemented: true
