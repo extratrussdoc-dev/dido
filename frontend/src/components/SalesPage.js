@@ -53,6 +53,19 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
     fetchInvoices();
   }, []);
 
+  // Refresh data when company changes or refresh trigger changes
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      fetchInvoices(true);
+    }
+  }, [refreshTrigger]);
+
+  useEffect(() => {
+    if (currentCompany) {
+      fetchInvoices(true);
+    }
+  }, [currentCompany]);
+
   useEffect(() => {
     if (searchTerm) {
       const filtered = invoices.filter(invoice =>
