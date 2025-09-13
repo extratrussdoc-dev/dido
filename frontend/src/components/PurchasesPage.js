@@ -258,7 +258,7 @@ const PurchasesPage = ({ API, currentCompany, refreshTrigger }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredPurchases.map((purchase, index) => (
+                  {(filteredPurchases || []).map((purchase, index) => (
                     <tr key={purchase.id || index}>
                       <td className="font-medium text-purple-600">
                         {purchase.invoice_number || `PUR-${index + 1}`}
