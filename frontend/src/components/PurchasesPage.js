@@ -141,7 +141,12 @@ const PurchasesPage = ({ API, currentCompany, refreshTrigger }) => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Pembelian</h1>
-          <p className="text-gray-600">Kelola invoice dan data pembelian</p>
+          <p className="text-gray-600">
+            Kelola invoice dan data pembelian
+            {currentCompany && (
+              <span className="text-purple-600 font-medium"> - {currentCompany.name}</span>
+            )}
+          </p>
         </div>
         
         <Button 
