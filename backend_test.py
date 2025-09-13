@@ -1,0 +1,245 @@
+import requests
+import sys
+import json
+from datetime import datetime
+
+class KledoAPITester:
+    def __init__(self, base_url="https://kledo-api-explorer.preview.emergentagent.com/api"):
+        self.base_url = base_url
+        self.token = None
+        self.tests_run = 0
+        self.tests_passed = 0
+        self.failed_tests = []
+
+    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None):
+        """Run a single API test"""
+        url = f"{self.base_url}/{endpoint}"
+        test_headers = {'Content-Type': 'application/json'}
+        
+        if self.token:
+            test_headers['Authorization'] = f'Bearer {self.token}'
+        
+        if headers:
+            test_headers.update(headers)
+
+        self.tests_run += 1
+        print(f"\n🔍 Testing {name}...")
+        print(f"   URL: {url}")
+        
+        try:
+            if method == 'GET':
+                response = requests.get(url, headers=test_headers, timeout=30)
+            elif method == 'POST':
+                response = requests.post(url, json=data, headers=test_headers, timeout=30)
+
+            print(f"   Status Code: {response.status_code}")
+            
+            success = response.status_code == expected_status
+            if success:
+                self.tests_passed += 1
+                print(f"✅ Passed - {name}")
+                try:
+                    response_data = response.json()
+                    if isinstance(response_data, dict) and len(str(response_data)) < 500:
+                        print(f"   Response: {json.dumps(response_data, indent=2)}")
+                    else:
+                        print(f"   Response: Large data received (length: {len(str(response_data))})")
+                except:
+                    print(f"   Response: Non-JSON response")
+            else:
+                self.failed_tests.append({
+                    'name': name,
+                    'expected': expected_status,
+                    'actual': response.status_code,
+                    'response': response.text[:500] if response.text else 'No response'
+                })
+                print(f"❌ Failed - {name}")
+                print(f"   Expected: {expected_status}, Got: {response.status_code}")
+                print(f"   Response: {response.text[:200]}...")
+
+            return success, response.json() if success and response.text else {}
+
+        except requests.exceptions.Timeout:
+            self.failed_tests.append({
+                'name': name,
+                'expected': expected_status,
+                'actual': 'TIMEOUT',
+                'response': 'Request timed out after 30 seconds'
+            })
+            print(f"❌ Failed - {name} - Request timed out")
+            return False, {}
+        except Exception as e:
+            self.failed_tests.append({
+                'name': name,
+                'expected': expected_status,
+                'actual': 'ERROR',
+                'response': str(e)
+            })
+            print(f"❌ Failed - {name} - Error: {str(e)}")
+            return False, {}
+
+    def test_login_invalid(self):
+        """Test login with invalid credentials"""
+        success, response = self.run_test(
+            "Login with Invalid Credentials",
+            "POST",
+            "kledo/login",
+            200,  # API returns 200 even for failed login
+            data={"email": "invalid@test.com", "password": "wrongpassword"}
+        )
+        
+        if success and not response.get('success', True):
+            print("✅ Invalid login correctly rejected")
+            return True
+        else:
+            print("❌ Invalid login handling issue")
+            return False
+
+    def test_login_missing_fields(self):
+        """Test login with missing fields"""
+        success, response = self.run_test(
+            "Login with Missing Fields",
+            "POST", 
+            "kledo/login",
+            422,  # Should return validation error
+            data={"email": "test@test.com"}  # Missing password
+        )
+        return success
+
+    def test_unauthorized_access(self):
+        """Test accessing protected endpoints without token"""
+        # Temporarily remove token
+        original_token = self.token
+        self.token = None
+        
+        success, response = self.run_test(
+            "Unauthorized Dashboard Access",
+            "GET",
+            "dashboard/stats",
+            403,  # Should return unauthorized
+        )
+        
+        # Restore token
+        self.token = original_token
+        return success
+
+    def test_dashboard_stats(self):
+        """Test dashboard stats endpoint"""
+        if not self.token:
+            print("❌ No token available for dashboard test")
+            return False
+            
+        success, response = self.run_test(
+            "Dashboard Stats",
+            "GET",
+            "dashboard/stats",
+            200
+        )
+        
+        if success:
+            # Validate response structure
+            expected_fields = ['total_invoices', 'total_purchases', 'total_expenses', 'total_contacts', 'total_products']
+            for field in expected_fields:
+                if field not in response:
+                    print(f"❌ Missing field in dashboard response: {field}")
+                    return False
+            print("✅ Dashboard stats structure is valid")
+        
+        return success
+
+    def test_data_endpoints(self):
+        """Test all data endpoints"""
+        if not self.token:
+            print("❌ No token available for data endpoint tests")
+            return False
+            
+        endpoints = [
+            ("Sales Invoices", "sales/invoices"),
+            ("Purchase Invoices", "purchases/invoices"),
+            ("Expenses", "expenses"),
+            ("Contacts", "contacts"),
+            ("Inventory Products", "inventory/products"),
+            ("Bank Transactions", "bank/transactions"),
+            ("Finance Reports", "reports/finance")
+        ]
+        
+        all_passed = True
+        for name, endpoint in endpoints:
+            success, response = self.run_test(
+                name,
+                "GET",
+                endpoint,
+                200
+            )
+            if not success:
+                all_passed = False
+                
+        return all_passed
+
+    def test_generic_kledo_fetch(self):
+        """Test generic Kledo fetch endpoint"""
+        if not self.token:
+            print("❌ No token available for generic fetch test")
+            return False
+            
+        success, response = self.run_test(
+            "Generic Kledo Fetch",
+            "GET",
+            "kledo/fetch?endpoint=/finance/invoice",
+            200
+        )
+        return success
+
+def main():
+    print("🚀 Starting Kledo API Viewer Backend Tests")
+    print("=" * 60)
+    
+    # Setup
+    tester = KledoAPITester()
+    
+    # Test 1: Invalid login
+    print("\n📋 PHASE 1: Authentication Tests")
+    tester.test_login_invalid()
+    tester.test_login_missing_fields()
+    
+    # Test 2: Unauthorized access
+    print("\n📋 PHASE 2: Authorization Tests")
+    tester.test_unauthorized_access()
+    
+    # Test 3: Try with mock token for other endpoints
+    print("\n📋 PHASE 3: Mock Token Tests")
+    print("ℹ️  Using mock token since we don't have real Kledo credentials")
+    tester.token = "mock_token_for_testing"
+    
+    # Test dashboard and data endpoints (these will likely fail due to invalid token, but we can test the API structure)
+    tester.test_dashboard_stats()
+    tester.test_data_endpoints()
+    tester.test_generic_kledo_fetch()
+    
+    # Print final results
+    print("\n" + "=" * 60)
+    print("📊 TEST RESULTS SUMMARY")
+    print("=" * 60)
+    print(f"Total Tests Run: {tester.tests_run}")
+    print(f"Tests Passed: {tester.tests_passed}")
+    print(f"Tests Failed: {len(tester.failed_tests)}")
+    print(f"Success Rate: {(tester.tests_passed/tester.tests_run)*100:.1f}%")
+    
+    if tester.failed_tests:
+        print("\n❌ FAILED TESTS:")
+        for i, test in enumerate(tester.failed_tests, 1):
+            print(f"\n{i}. {test['name']}")
+            print(f"   Expected: {test['expected']}")
+            print(f"   Actual: {test['actual']}")
+            print(f"   Response: {test['response'][:200]}...")
+    
+    print("\n🔍 ANALYSIS:")
+    print("- Login endpoint structure tests completed")
+    print("- Authorization middleware tests completed")
+    print("- Data endpoint accessibility tests completed")
+    print("- Note: Full functionality requires valid Kledo credentials")
+    
+    return 0 if len(tester.failed_tests) == 0 else 1
+
+if __name__ == "__main__":
+    sys.exit(main())
