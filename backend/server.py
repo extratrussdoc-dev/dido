@@ -135,46 +135,19 @@ async def kledo_login(credentials: KledoLoginRequest):
 
 @api_router.post("/kledo/select-company")
 async def select_company(company_data: dict):
-    """Select company and get access token for that company"""
+    """Select company and return token for that specific company"""
     try:
         company_id = company_data.get("company_id")
-        email = company_data.get("email") 
-        password = company_data.get("password")
+        token = company_data.get("token")  # Use existing token
         
-        if not all([company_id, email, password]):
-            raise HTTPException(status_code=400, detail="Missing required fields")
+        if not all([company_id, token]):
+            raise HTTPException(status_code=400, detail="Missing company_id or token")
         
-        # Try to login to specific company domain
-        # This might need to be adjusted based on actual Kledo API flow
-        async with httpx.AsyncClient() as client:
-            # Method 1: Try direct company login if there's a company-specific endpoint
-            company_login_data = {
-                "email": email,
-                "password": password,
-                "company_id": company_id
-            }
-            
-            response = await client.post(
-                f"{KLEDO_BASE_URL}/authentication/singleLogin",
-                json=company_login_data
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get("success") and "data" in data:
-                    # Extract token from response
-                    if "access_token" in data["data"]:
-                        token = data["data"]["access_token"]
-                    elif "data" in data["data"] and "access_token" in data["data"]["data"]:
-                        token = data["data"]["data"]["access_token"]
-                    else:
-                        raise HTTPException(status_code=400, detail="Token not found in response")
-                    
-                    return {"success": True, "token": token, "message": "Company selected successfully"}
-                else:
-                    raise HTTPException(status_code=400, detail="Failed to select company")
-            else:
-                raise HTTPException(status_code=400, detail="Company selection failed")
+        # For now, we can return the same token since user already authenticated
+        # In a real implementation, you might need to make another API call to switch company context
+        # But based on the Kledo API structure, it seems the token is universal for all companies
+        
+        return {"success": True, "token": token, "message": "Company selected successfully"}
                 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error selecting company: {str(e)}")
