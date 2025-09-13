@@ -219,7 +219,7 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Rata-rata</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {formatCurrency((filteredExpenses || []).length > 0 ? totalExpenses / (filteredExpenses || []).length : 0)}
+                  {formatCurrency(Array.isArray(filteredExpenses) && filteredExpenses.length > 0 ? totalExpenses / filteredExpenses.length : 0)}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-orange-50">
