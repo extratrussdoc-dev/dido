@@ -9,10 +9,14 @@ import {
   DollarSign,
   Filter,
   Calendar,
-  TrendingUp
+  TrendingUp,
+  Plus,
+  Edit,
+  Trash2
 } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
+import ExpenseForm from './ExpenseForm';
 
 const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
   const [expenses, setExpenses] = useState([]);
