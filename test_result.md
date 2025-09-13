@@ -122,6 +122,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ COMPREHENSIVE TEST COMPLETED: Login authentication working perfectly with real credentials ojanza@gmail.com/sandiku1. Token received successfully. New auth_manager.py and crud_manager.py modules working properly. Fixed import issues in backend modules."
+        - working: true
+          agent: "testing"
+          comment: "✅ QUICK TEST VERIFIED: Login authentication with ojanza@gmail.com/sandiku1 working perfectly after major improvements. Single company login detected for TUNAS MANDIRI BETON. JWT token (1052 chars) received successfully. Enhanced auth_manager with proper error handling and token management confirmed working."
 
   - task: "Endpoint data invoice real dari Kledo API"
     implemented: true
