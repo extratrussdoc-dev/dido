@@ -263,7 +263,7 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {(filteredContacts || []).length === 0 ? (
+          {!Array.isArray(filteredContacts) || filteredContacts.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
               <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
               <p className="text-lg font-medium mb-2">Tidak ada data kontak</p>
