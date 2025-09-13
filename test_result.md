@@ -101,3 +101,87 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Implementasi data real dari Kledo API, fokus prioritas pada data invoice. Setelah login, pemilihan perusahaan harus dinamis dan data yang ditampilkan berubah sesuai perusahaan yang dipilih."
+
+backend:
+  - task: "Login authentication dengan kredensial user"
+    implemented: true
+    working: "unknown"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "unknown"
+          agent: "main"
+          comment: "Perlu test dengan kredensial user: ojanza@gmail.com / sandiku1"
+
+  - task: "Endpoint data invoice real dari Kledo API"
+    implemented: true
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "high" 
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Endpoint /finance/invoices masih menggunakan mock data, perlu update ke API real"
+
+  - task: "Company selection dinamis"
+    implemented: false
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Company domain mapping masih hardcoded, perlu dibuat dinamis"
+
+frontend:
+  - task: "Login page dengan company selection"
+    implemented: true
+    working: "unknown"
+    file: "/app/frontend/src/components/LoginPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "unknown"
+          agent: "main"
+          comment: "UI sudah ada tapi perlu test dengan kredensial real"
+
+  - task: "Sales page menampilkan data invoice real"
+    implemented: true
+    working: false
+    file: "/app/frontend/src/components/SalesPage.js"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Masih menampilkan mock data, perlu koneksi ke API real"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 0
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Login authentication dengan kredensial user"
+    - "Endpoint data invoice real dari Kledo API"
+    - "Company selection dinamis"
+  stuck_tasks:
+    - "Endpoint data invoice real dari Kledo API"
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    - agent: "main"
+      message: "Memulai implementasi data real Kledo API dengan fokus pada invoice. Akan test login dengan kredensial user dan update endpoint ke dokumentasi API yang benar."
