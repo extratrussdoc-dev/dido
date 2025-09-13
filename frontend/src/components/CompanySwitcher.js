@@ -123,48 +123,55 @@ const CompanySwitcher = ({ API, currentCompany, onCompanyChange }) => {
       </Button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 z-50">
-          <Card className="shadow-lg border-0">
-            <CardContent className="p-2">
-              <div className="space-y-1">
-                {companies.map((company) => (
-                <Button
-                  key={company.id}
-                  onClick={() => handleCompanySwitch(company)}
-                  variant="ghost"
-                  className={`w-full justify-start h-auto p-3 ${
-                    company.id === currentCompany.id 
-                      ? 'bg-blue-50 text-blue-700' 
-                      : 'text-gray-700 hover:bg-gray-50'
-                  }`}
-                  disabled={switching}
-                >
-                  <div className="flex items-center space-x-3 w-full">
-                    <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                      {company.logo ? (
-                        <img 
-                          src={company.logo} 
-                          alt={company.name}
-                          className="w-6 h-6 rounded"
-                        />
-                      ) : (
-                        <Building className="w-4 h-4 text-blue-600" />
+        <>
+          {/* Overlay to close dropdown when clicking outside */}
+          <div 
+            className="fixed inset-0 z-40" 
+            onClick={() => setIsOpen(false)}
+          />
+          <div className="absolute top-full left-0 right-0 mt-2 z-50">
+            <Card className="shadow-lg border-0">
+              <CardContent className="p-2">
+                <div className="space-y-1">
+                  {companies.map((company) => (
+                  <Button
+                    key={company.id}
+                    onClick={() => handleCompanySwitch(company)}
+                    variant="ghost"
+                    className={`w-full justify-start h-auto p-3 ${
+                      company.id === currentCompany.id 
+                        ? 'bg-blue-50 text-blue-700' 
+                        : 'text-gray-700 hover:bg-gray-50'
+                    }`}
+                    disabled={switching}
+                  >
+                    <div className="flex items-center space-x-3 w-full">
+                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                        {company.logo ? (
+                          <img 
+                            src={company.logo} 
+                            alt={company.name}
+                            className="w-6 h-6 rounded"
+                          />
+                        ) : (
+                          <Building className="w-4 h-4 text-blue-600" />
+                        )}
+                      </div>
+                      <div className="text-left flex-1">
+                        <p className="font-medium text-sm">{company.name}</p>
+                        <p className="text-xs text-gray-500">{company.domain}</p>
+                      </div>
+                      {company.id === currentCompany.id && (
+                        <Check className="w-4 h-4 text-blue-600" />
                       )}
                     </div>
-                    <div className="text-left flex-1">
-                      <p className="font-medium text-sm">{company.name}</p>
-                      <p className="text-xs text-gray-500">{company.domain}</p>
-                    </div>
-                    {company.id === currentCompany.id && (
-                      <Check className="w-4 h-4 text-blue-600" />
-                    )}
-                  </div>
-                </Button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                  </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </>
       )}
 
       {switching && (
