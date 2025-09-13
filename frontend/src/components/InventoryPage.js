@@ -130,7 +130,12 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Inventori</h1>
-          <p className="text-gray-600">Kelola produk dan pantau stok</p>
+          <p className="text-gray-600">
+            Kelola produk dan pantau stok
+            {currentCompany && (
+              <span className="text-orange-600 font-medium"> - {currentCompany.name}</span>
+            )}
+          </p>
         </div>
         
         <Button 
