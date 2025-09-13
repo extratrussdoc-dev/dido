@@ -70,10 +70,23 @@ async def make_kledo_request(endpoint: str, token: str, method: str = "GET", dat
         except Exception as e:
             return {"error": "Connection failed", "detail": str(e)}
 
+# Additional Models for company selection
+class CompanyInfo(BaseModel):
+    id: int
+    name: str
+    domain: str
+    logo: Optional[str] = None
+
+class LoginResponseData(BaseModel):
+    success: bool
+    token: Optional[str] = None
+    companies: Optional[List[CompanyInfo]] = None
+    message: str
+
 # Authentication endpoints
-@api_router.post("/kledo/login", response_model=KledoTokenResponse)
+@api_router.post("/kledo/login", response_model=LoginResponseData)
 async def kledo_login(credentials: KledoLoginRequest):
-    """Login to Kledo API and get access token"""
+    """Login to Kledo API and get access token with company selection"""
     try:
         async with httpx.AsyncClient() as client:
             response = await client.post(
@@ -83,15 +96,90 @@ async def kledo_login(credentials: KledoLoginRequest):
             
             if response.status_code == 200:
                 data = response.json()
-                if data.get("success") and "data" in data and "data" in data["data"]:
-                    token = data["data"]["data"]["access_token"]
-                    return KledoTokenResponse(success=True, token=token, message="Login successful")
+                print(f"Login response: {data}")  # Debug log
+                
+                if data.get("success"):
+                    # Check if we have companies list
+                    if "data" in data and "companies" in data["data"]:
+                        companies = []
+                        for company in data["data"]["companies"]:
+                            companies.append(CompanyInfo(
+                                id=company.get("id"),
+                                name=company.get("name", ""),
+                                domain=company.get("domain", ""),
+                                logo=company.get("logo")
+                            ))
+                        
+                        return LoginResponseData(
+                            success=True, 
+                            companies=companies, 
+                            message="Companies found. Please select a company."
+                        )
+                    
+                    # If we have direct access token (single company)
+                    elif "data" in data and "access_token" in data["data"]:
+                        token = data["data"]["access_token"]
+                        return LoginResponseData(success=True, token=token, message="Login successful")
+                    
+                    # If we have nested data structure
+                    elif "data" in data and "data" in data["data"] and "access_token" in data["data"]["data"]:
+                        token = data["data"]["data"]["access_token"]
+                        return LoginResponseData(success=True, token=token, message="Login successful")
+                    
+                    else:
+                        return LoginResponseData(success=False, message="Unexpected response structure")
                 else:
-                    return KledoTokenResponse(success=False, message="Invalid credentials")
+                    return LoginResponseData(success=False, message="Invalid credentials")
             else:
-                return KledoTokenResponse(success=False, message="Login failed")
+                return LoginResponseData(success=False, message="Login failed")
     except Exception as e:
-        return KledoTokenResponse(success=False, message=f"Connection error: {str(e)}")
+        return LoginResponseData(success=False, message=f"Connection error: {str(e)}")
+
+@api_router.post("/kledo/select-company")
+async def select_company(company_data: dict):
+    """Select company and get access token for that company"""
+    try:
+        company_id = company_data.get("company_id")
+        email = company_data.get("email") 
+        password = company_data.get("password")
+        
+        if not all([company_id, email, password]):
+            raise HTTPException(status_code=400, detail="Missing required fields")
+        
+        # Try to login to specific company domain
+        # This might need to be adjusted based on actual Kledo API flow
+        async with httpx.AsyncClient() as client:
+            # Method 1: Try direct company login if there's a company-specific endpoint
+            company_login_data = {
+                "email": email,
+                "password": password,
+                "company_id": company_id
+            }
+            
+            response = await client.post(
+                f"{KLEDO_BASE_URL}/authentication/singleLogin",
+                json=company_login_data
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success") and "data" in data:
+                    # Extract token from response
+                    if "access_token" in data["data"]:
+                        token = data["data"]["access_token"]
+                    elif "data" in data["data"] and "access_token" in data["data"]["data"]:
+                        token = data["data"]["data"]["access_token"]
+                    else:
+                        raise HTTPException(status_code=400, detail="Token not found in response")
+                    
+                    return {"success": True, "token": token, "message": "Company selected successfully"}
+                else:
+                    raise HTTPException(status_code=400, detail="Failed to select company")
+            else:
+                raise HTTPException(status_code=400, detail="Company selection failed")
+                
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error selecting company: {str(e)}")
 
 # Dashboard endpoint
 @api_router.get("/dashboard/stats")
