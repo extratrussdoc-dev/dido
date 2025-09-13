@@ -63,11 +63,10 @@ const LoginPage = ({ onLogin, API }) => {
     setLoading(true);
     
     try {
-      // Since token is already universal, we can use it directly
-      // Just need to pass the token for the selected company
+      // Use the universal token from login
       const response = await axios.post(`${API}/kledo/select-company`, {
         company_id: company.id,
-        token: companies.token || companies[0]?.token // Use token from login response
+        token: loginToken
       });
 
       if (response.data.success && response.data.token) {
