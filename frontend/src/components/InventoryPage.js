@@ -10,10 +10,14 @@ import {
   Filter,
   AlertTriangle,
   TrendingUp,
-  Boxes
+  Boxes,
+  Plus,
+  Edit,
+  Trash2
 } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
+import ProductForm from './ProductForm';
 
 const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
   const [products, setProducts] = useState([]);
