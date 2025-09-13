@@ -144,20 +144,32 @@ async def kledo_login(credentials: KledoLoginRequest):
         return LoginResponseData(success=False, message=f"Connection error: {str(e)}")
 
 @api_router.post("/kledo/select-company")
-async def select_company(company_data: dict):
-    """Select company and return token for that specific company"""
+async def select_company(company_data: CompanySelectionRequest):
+    """Select company and store company domain for API calls"""
     try:
-        company_id = company_data.get("company_id")
-        token = company_data.get("token")  # Use existing token
+        # Extract company info from stored companies data
+        # In a real implementation, you'd need to validate the token and get companies again
+        # For now, we'll use the company_id to determine the domain based on known company mapping
         
-        if not all([company_id, token]):
-            raise HTTPException(status_code=400, detail="Missing company_id or token")
+        company_domain_mapping = {
+            32763: "tunas-mandiri-beton.api.kledo.com",
+            56356: "sejahtera.api.kledo.com", 
+            108003: "extratrusslombok.api.kledo.com",
+            126118: "ptrinjanimetalindonesia.api.kledo.com",
+            131068: "ptelitsejahteraindonesia.api.kledo.com",
+            149393: "serbaserbi1.api.kledo.com",
+            151469: "barangbekasberkualitasbbb.api.kledo.com",
+            212291: "wakanda.api.kledo.com",
+            212593: "tembakau.api.kledo.com"
+        }
         
-        # For now, we can return the same token since user already authenticated
-        # In a real implementation, you might need to make another API call to switch company context
-        # But based on the Kledo API structure, it seems the token is universal for all companies
+        if company_data.company_id not in company_domain_mapping:
+            raise HTTPException(status_code=400, detail="Invalid company ID")
         
-        return {"success": True, "token": token, "message": "Company selected successfully"}
+        # Store company domain for this token/user (in production, use proper session management)
+        user_company_mapping[company_data.token] = company_domain_mapping[company_data.company_id]
+        
+        return {"success": True, "token": company_data.token, "message": "Company selected successfully"}
                 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error selecting company: {str(e)}")
