@@ -217,14 +217,23 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
           </p>
         </div>
         
-        <Button 
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="bg-orange-600 hover:bg-orange-700 text-white btn-hover"
-        >
-          <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
-          {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
-        </Button>
+        <div className="flex space-x-3">
+          <Button 
+            onClick={handleCreateProduct}
+            className="bg-blue-600 hover:bg-blue-700 text-white btn-hover"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Create Product
+          </Button>
+          <Button 
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="bg-orange-600 hover:bg-orange-700 text-white btn-hover"
+          >
+            <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
