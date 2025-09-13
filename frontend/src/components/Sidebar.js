@@ -107,8 +107,19 @@ const Sidebar = ({ onLogout, API, currentCompany, onCompanyChange }) => {
         })}
       </nav>
 
-      {/* User Section */}
+      {/* Company Switcher Section */}
       <div className="border-t border-gray-200 p-4">
+        <div className="mb-4">
+          <p className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">
+            Perusahaan Aktif
+          </p>
+          <CompanySwitcher 
+            API={API}
+            currentCompany={currentCompany}
+            onCompanyChange={onCompanyChange}
+          />
+        </div>
+        
         <div className="mb-4 p-3 bg-gray-50 rounded-lg">
           <div className="flex items-center space-x-2 text-sm text-gray-600">
             <Wallet className="w-4 h-4" />
