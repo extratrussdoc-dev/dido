@@ -26,12 +26,23 @@ function App() {
   useEffect(() => {
     // Check if token exists in localStorage
     const savedToken = localStorage.getItem('kledo_token');
+    const savedCompany = localStorage.getItem('kledo_current_company');
+    
     if (savedToken) {
       setToken(savedToken);
       setIsAuthenticated(true);
       // Set default axios authorization header
       axios.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`;
     }
+    
+    if (savedCompany) {
+      try {
+        setCurrentCompany(JSON.parse(savedCompany));
+      } catch (error) {
+        console.error('Error parsing saved company:', error);
+      }
+    }
+    
     setLoading(false);
   }, []);
 
