@@ -279,14 +279,14 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {(filteredExpenses || []).map((expense, index) => (
+                  {Array.isArray(filteredExpenses) ? filteredExpenses.map((expense, index) => (
                     <tr key={expense.id || index}>
-                      <td>{formatDate(expense.date || expense.created_at)}</td>
+                      <td>{formatDate(expense.trans_date || expense.date || expense.created_at)}</td>
                       <td>
                         <div>
                           <p className="font-medium">{expense.description || expense.memo || 'N/A'}</p>
-                          {expense.reference && (
-                            <p className="text-sm text-gray-500">Ref: {expense.reference}</p>
+                          {(expense.reference || expense.ref_number) && (
+                            <p className="text-sm text-gray-500">Ref: {expense.reference || expense.ref_number}</p>
                           )}
                         </div>
                       </td>
@@ -306,10 +306,10 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
                         )}
                       </td>
                       <td className="font-medium text-red-600">
-                        {formatCurrency(expense.amount || expense.total_amount)}
+                        {formatCurrency(expense.amount_after_tax || expense.amount || expense.total_amount)}
                       </td>
                     </tr>
-                  ))}
+                  )) : null}
                 </tbody>
               </table>
             </div>
