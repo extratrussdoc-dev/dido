@@ -437,12 +437,60 @@ async def delete_expense(
     result = await crud_manager.delete_expense(token, expense_id)
     return result
 
-# Kontak (Contacts)
+# ============ CONTACTS CRUD OPERATIONS ============
+
 @api_router.get("/contacts")
-async def get_contacts(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Get all contacts"""
+async def get_contacts(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(15, ge=1, le=100, description="Items per page"),
+    search: Optional[str] = Query(None, description="Search term"),
+    contact_type: Optional[str] = Query(None, description="Filter by contact type")
+):
+    """Get contacts with pagination and filtering"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/contacts", token, params={})
+    result = await crud_manager.get_contacts(token, page, per_page, search, contact_type)
+    return result
+
+@api_router.get("/contacts/{contact_id}")
+async def get_contact(
+    contact_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get single contact by ID"""
+    token = credentials.credentials
+    result = await crud_manager.get_contact(token, contact_id)
+    return result
+
+@api_router.post("/contacts")
+async def create_contact(
+    contact_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create new contact"""
+    token = credentials.credentials
+    result = await crud_manager.create_contact(token, contact_data)
+    return result
+
+@api_router.put("/contacts/{contact_id}")
+async def update_contact(
+    contact_id: int,
+    contact_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update existing contact"""
+    token = credentials.credentials
+    result = await crud_manager.update_contact(token, contact_id, contact_data)
+    return result
+
+@api_router.delete("/contacts/{contact_id}")
+async def delete_contact(
+    contact_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Delete contact"""
+    token = credentials.credentials
+    result = await crud_manager.delete_contact(token, contact_id)
     return result
 
 # Inventori (Products)
