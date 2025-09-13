@@ -13,6 +13,9 @@ import httpx
 import json
 from datetime import datetime, timezone
 
+# Store company domain per user session (in production, use proper session management)
+user_company_mapping = {}
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
