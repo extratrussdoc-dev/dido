@@ -171,11 +171,11 @@ frontend:
 
   - task: "Sales page menampilkan data invoice real"
     implemented: true
-    working: "unknown"
+    working: true
     file: "/app/frontend/src/components/SalesPage.js"
-    stuck_count: 1
+    stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "main"
@@ -183,6 +183,9 @@ frontend:
         - working: "unknown"
           agent: "main"
           comment: "Updated backend API dengan headers yang benar (X-APP: finance, X-CSRF-TOKEN) dan query parameters sesuai curl command: show_columns, trans_type_ids, product_category_ids. Perlu testing."
+        - working: true
+          agent: "testing"
+          comment: "🎉 MAJOR SUCCESS! Fixed critical frontend JavaScript error (filteredInvoices.reduce is not a function) dan berhasil menampilkan data REAL dari Kledo API. Verified: 15 real invoices dengan invoice numbers TMB/5111, TMB/5110, dll (bukan mock INV-2025-001/002), customer real 'Samsul Bahri' (bukan mock PT. BANGUNAN INDAH), total value Rp 72.498.000. Backend API response: {success: true, data: Object, message: Tagihan berhasil diambil}. Frontend sekarang properly handle API response structure dan display real data dengan benar!"
 
 metadata:
   created_by: "main_agent"
