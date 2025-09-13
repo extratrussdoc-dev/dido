@@ -88,6 +88,12 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
       setInvoices(invoiceData);
       setFilteredInvoices(invoiceData);
       
+      // Handle pagination
+      if (response.data.current_page) {
+        setCurrentPage(response.data.current_page);
+        setTotalPages(response.data.last_page || 1);
+      }
+
       if (showToast) {
         toast.success(`Data penjualan berhasil diperbarui (${invoiceData.length} invoice)`);
       }
@@ -100,6 +106,45 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
       setLoading(false);
       setRefreshing(false);
     }
+  };
+
+  const handleCreateInvoice = () => {
+    setEditingInvoice(null);
+    setShowForm(true);
+  };
+
+  const handleEditInvoice = (invoice) => {
+    setEditingInvoice(invoice);
+    setShowForm(true);
+  };
+
+  const handleDeleteInvoice = async (invoice) => {
+    if (window.confirm(`Are you sure you want to delete invoice ${invoice.ref_number || invoice.invoice_number}?`)) {
+      try {
+        await axios.delete(`${API}/sales/invoices/${invoice.id}`);
+        toast.success('Invoice deleted successfully');
+        fetchInvoices();
+      } catch (error) {
+        console.error('Error deleting invoice:', error);
+        toast.error('Failed to delete invoice');
+      }
+    }
+  };
+
+  const handleFormSave = (savedInvoice) => {
+    fetchInvoices();
+    setShowForm(false);
+    setEditingInvoice(null);
+  };
+
+  const handleFormCancel = () => {
+    setShowForm(false);
+    setEditingInvoice(null);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    fetchInvoices(false, newPage);
   };
 
   useEffect(() => {
