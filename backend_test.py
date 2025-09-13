@@ -224,11 +224,11 @@ class KledoAPITester:
         return success
 
     def test_real_kledo_login(self):
-        """Test login with real Kledo credentials provided by user"""
-        print("\n🔐 Testing Real Kledo Login with User Credentials")
+        """Test login with real Kledo credentials - FOCUS TEST"""
+        print("\n🔐 FOCUS TEST: Real Kledo Login with ojanza@gmail.com / sandiku1")
         
         success, response = self.run_test(
-            "Real Kledo Login",
+            "Real Kledo Login (FOCUS)",
             "POST",
             "kledo/login",
             200,
@@ -236,13 +236,22 @@ class KledoAPITester:
         )
         
         if success and response.get('success'):
-            print("✅ Login successful!")
+            print("✅ LOGIN SUCCESS - Authentication working!")
             
             # Check if we have companies in response
             if 'companies' in response and response['companies']:
                 print(f"✅ Found {len(response['companies'])} companies")
+                tunas_found = False
                 for i, company in enumerate(response['companies']):
-                    print(f"   Company {i+1}: {company.get('name')} (ID: {company.get('id')})")
+                    company_name = company.get('name', '')
+                    company_id = company.get('id', '')
+                    print(f"   Company {i+1}: {company_name} (ID: {company_id})")
+                    if 'TUNAS MANDIRI BETON' in company_name:
+                        tunas_found = True
+                        print(f"   ✅ TARGET COMPANY FOUND: {company_name}")
+                
+                if not tunas_found:
+                    print("   ⚠️  TUNAS MANDIRI BETON not found in company list")
                 
                 # Store token and companies for further testing
                 self.token = response.get('token')
@@ -253,10 +262,10 @@ class KledoAPITester:
                 self.token = response['token']
                 return True, response
             else:
-                print("❌ No token or companies found in response")
+                print("❌ CRITICAL: No token or companies found in response")
                 return False, response
         else:
-            print("❌ Login failed")
+            print("❌ CRITICAL LOGIN FAILURE")
             if response:
                 print(f"   Error: {response.get('message', 'Unknown error')}")
             return False, response
