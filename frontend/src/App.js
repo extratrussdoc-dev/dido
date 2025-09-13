@@ -46,11 +46,16 @@ function App() {
     setLoading(false);
   }, []);
 
-  const handleLogin = (newToken) => {
+  const handleLogin = (newToken, company = null) => {
     setToken(newToken);
     setIsAuthenticated(true);
     localStorage.setItem('kledo_token', newToken);
     axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+    
+    if (company) {
+      setCurrentCompany(company);
+      localStorage.setItem('kledo_current_company', JSON.stringify(company));
+    }
   };
 
   const handleLogout = () => {
