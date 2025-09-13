@@ -145,8 +145,8 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
     );
   }
 
-  const customerCount = (filteredContacts || []).filter(c => c.type?.toLowerCase() === 'customer' || c.type?.toLowerCase() === 'both').length;
-  const vendorCount = (filteredContacts || []).filter(c => c.type?.toLowerCase() === 'vendor' || c.type?.toLowerCase() === 'supplier' || c.type?.toLowerCase() === 'both').length;
+  const customerCount = Array.isArray(filteredContacts) ? filteredContacts.filter(c => c.type?.toLowerCase() === 'customer' || c.type?.toLowerCase() === 'both').length : 0;
+  const vendorCount = Array.isArray(filteredContacts) ? filteredContacts.filter(c => c.type?.toLowerCase() === 'vendor' || c.type?.toLowerCase() === 'supplier' || c.type?.toLowerCase() === 'both').length : 0;
 
   return (
     <div className="space-y-6 fade-in">
