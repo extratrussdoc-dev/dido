@@ -70,8 +70,11 @@ const LoginPage = ({ onLogin, API }) => {
       });
 
       if (response.data.success && response.data.token) {
+        // Save companies list for company switcher
+        localStorage.setItem('kledo_companies', JSON.stringify(companies));
+        
         toast.success(`Berhasil masuk ke ${company.name}!`);
-        onLogin(response.data.token);
+        onLogin(response.data.token, company);
       } else {
         toast.error('Gagal mengakses perusahaan. Silakan coba lagi.');
       }
