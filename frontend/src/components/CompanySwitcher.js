@@ -128,6 +128,7 @@ const CompanySwitcher = ({ API, currentCompany, onCompanyChange }) => {
           <div 
             className="fixed inset-0 z-40" 
             onClick={() => setIsOpen(false)}
+            style={{ pointerEvents: 'auto' }}
           />
           <div className="absolute top-full left-0 right-0 mt-2 z-50">
             <Card className="shadow-lg border-0">
