@@ -242,7 +242,7 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredContacts.map((contact, index) => (
+                  {(filteredContacts || []).map((contact, index) => (
                     <tr key={contact.id || index}>
                       <td>
                         <div className="flex items-center space-x-3">
