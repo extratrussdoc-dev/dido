@@ -122,11 +122,11 @@ backend:
 
   - task: "Endpoint data invoice real dari Kledo API"
     implemented: true
-    working: "unknown"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high" 
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "main"
@@ -137,6 +137,9 @@ backend:
         - working: "unknown"
           agent: "main"
           comment: "MAJOR UPDATE: Fixed make_kledo_request dengan headers yang benar berdasarkan curl command user: X-APP: finance, X-CSRF-TOKEN, accept: */*. Added proper query parameters untuk invoices: show_columns, trans_type_ids, product_category_ids. Perlu testing ulang semua endpoints."
+        - working: true
+          agent: "testing"
+          comment: "✅ MAJOR UPDATE BERHASIL! Setelah update make_kledo_request dengan headers yang benar (X-APP: finance, X-CSRF-TOKEN, accept: */*) dan query parameters spesifik, endpoint /api/sales/invoices sekarang berhasil mengambil data REAL dari Kledo API. Ditemukan 4976 total invoices dengan 15 records per page. Data lengkap dengan contact info, products, amounts, dan payment details. Headers dan parameters berfungsi sempurna!"
 
   - task: "Company selection dinamis"
     implemented: true
