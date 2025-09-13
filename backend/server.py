@@ -53,8 +53,9 @@ class DashboardStats(BaseModel):
     total_products: int = 0
 
 # Utility function to make authenticated requests to Kledo API
-async def make_kledo_request(endpoint: str, token: str, method: str = "GET", data: Dict = None, company_domain: str = None):
-    # Use company-specific domain if provided
+async def make_kledo_request(endpoint: str, token: str, method: str = "GET", data: Dict = None):
+    # Get company domain from user mapping
+    company_domain = user_company_mapping.get(token)
     base_url = f"https://{company_domain}/api/v1" if company_domain else KLEDO_BASE_URL
     
     headers = {
