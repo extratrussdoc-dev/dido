@@ -214,14 +214,23 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
           </p>
         </div>
         
-        <Button 
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="bg-red-600 hover:bg-red-700 text-white btn-hover"
-        >
-          <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
-          {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
-        </Button>
+        <div className="flex space-x-3">
+          <Button 
+            onClick={handleCreateExpense}
+            className="bg-blue-600 hover:bg-blue-700 text-white btn-hover"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Create Expense
+          </Button>
+          <Button 
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="bg-red-600 hover:bg-red-700 text-white btn-hover"
+          >
+            <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? 'Memperbarui...' : 'Perbarui Data'}
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
