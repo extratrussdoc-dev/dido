@@ -31,11 +31,18 @@ const SalesPage = ({ API, currentCompany, refreshTrigger }) => {
   const [totalPages, setTotalPages] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
 
-  const fetchInvoices = async (showToast = false) => {
+  const fetchInvoices = async (showToast = false, page = currentPage) => {
     try {
       if (showToast) setRefreshing(true);
       
-      const response = await axios.get(`${API}/sales/invoices`);
+      const params = {
+        page: page,
+        per_page: 15,
+        ...(searchTerm && { search: searchTerm }),
+        ...(statusFilter && { status: statusFilter })
+      };
+      
+      const response = await axios.get(`${API}/sales/invoices`, { params });
       
       console.log('API Response:', response.data); // Debug log
       
