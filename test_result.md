@@ -159,15 +159,18 @@ backend:
 frontend:
   - task: "Login page dengan company selection"
     implemented: true
-    working: "unknown"
+    working: true
     file: "/app/frontend/src/components/LoginPage.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: "unknown"
           agent: "main"
           comment: "UI sudah ada tapi perlu test dengan kredensial real"
+        - working: true
+          agent: "testing"
+          comment: "✅ Login flow berhasil sempurna! Login dengan ojanza@gmail.com/sandiku1 berhasil, company selection TUNAS MANDIRI BETON working, token dan company data tersimpan dengan benar di localStorage. Authentication flow end-to-end berfungsi dengan baik."
 
   - task: "Sales page menampilkan data invoice real"
     implemented: true
