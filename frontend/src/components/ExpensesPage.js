@@ -361,6 +361,26 @@ const ExpensesPage = ({ API, currentCompany, refreshTrigger }) => {
                       <td className="font-medium text-red-600">
                         {formatCurrency(expense.amount_after_tax || expense.amount || expense.total_amount)}
                       </td>
+                      <td>
+                        <div className="flex space-x-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleEditExpense(expense)}
+                            className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleDeleteExpense(expense)}
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </td>
                     </tr>
                   )) : null}
                 </tbody>
