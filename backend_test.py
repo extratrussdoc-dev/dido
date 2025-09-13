@@ -63,7 +63,7 @@ class KledoAPITester:
                                     else:
                                         print("   ✅ REAL DATA CONFIRMED")
                         
-                        if len(str(response_data)) < 800:
+                        if len(str(response_data)) < 1200:
                             print(f"   Response: {json.dumps(response_data, indent=2)}")
                         else:
                             print(f"   Response: Large data received (length: {len(str(response_data))})")
