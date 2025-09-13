@@ -332,6 +332,7 @@ const ContactsPage = ({ API, currentCompany, refreshTrigger }) => {
                     <th className="text-left">Telepon</th>
                     <th className="text-left">Tipe</th>
                     <th className="text-left">Status</th>
+                    <th className="text-left">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
