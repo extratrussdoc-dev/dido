@@ -13,6 +13,7 @@ import {
   Wallet
 } from 'lucide-react';
 import { Button } from './ui/button';
+import CompanySwitcher from './CompanySwitcher';
 
 const Sidebar = ({ onLogout }) => {
   const location = useLocation();
