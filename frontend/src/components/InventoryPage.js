@@ -338,7 +338,7 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
                           </div>
                         </td>
                         <td className="font-medium">
-                          {formatCurrency(product.selling_price || product.price)}
+                          {formatCurrency(product.selling_price || product.price || product.base_price)}
                         </td>
                         <td>
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${stockStatus.class}`}>
