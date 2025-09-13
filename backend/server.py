@@ -310,22 +310,22 @@ async def get_dashboard_stats(credentials: HTTPAuthorizationCredentials = Depend
         stats.total_invoices = len(invoices["data"])
     
     # Get purchases count
-    purchases = await make_kledo_request("/finance/purchases", token)
+    purchases = await make_kledo_request("/finance/purchases", token, params={})
     if "data" in purchases and isinstance(purchases["data"], list):
         stats.total_purchases = len(purchases["data"])
     
     # Get expenses count
-    expenses = await make_kledo_request("/finance/expenses", token)
+    expenses = await make_kledo_request("/finance/expenses", token, params={})
     if "data" in expenses and isinstance(expenses["data"], list):
         stats.total_expenses = len(expenses["data"])
     
     # Get contacts count
-    contacts = await make_kledo_request("/finance/contacts", token)
+    contacts = await make_kledo_request("/finance/contacts", token, params={})
     if "data" in contacts and isinstance(contacts["data"], list):
         stats.total_contacts = len(contacts["data"])
     
     # Get products count
-    products = await make_kledo_request("/finance/products", token)
+    products = await make_kledo_request("/finance/products", token, params={})
     if "data" in products and isinstance(products["data"], list):
         stats.total_products = len(products["data"])
     
