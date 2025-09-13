@@ -95,6 +95,40 @@ const InventoryPage = ({ API, currentCompany, refreshTrigger }) => {
     }
   };
 
+  const handleCreateProduct = () => {
+    setEditingProduct(null);
+    setShowForm(true);
+  };
+
+  const handleEditProduct = (product) => {
+    setEditingProduct(product);
+    setShowForm(true);
+  };
+
+  const handleDeleteProduct = async (product) => {
+    if (window.confirm(`Are you sure you want to delete product ${product.name}?`)) {
+      try {
+        await axios.delete(`${API}/inventory/products/${product.id}`);
+        toast.success('Product deleted successfully');
+        fetchProducts();
+      } catch (error) {
+        console.error('Error deleting product:', error);
+        toast.error('Failed to delete product');
+      }
+    }
+  };
+
+  const handleFormSave = (savedProduct) => {
+    fetchProducts();
+    setShowForm(false);
+    setEditingProduct(null);
+  };
+
+  const handleFormCancel = () => {
+    setShowForm(false);
+    setEditingProduct(null);
+  };
+
   useEffect(() => {
     fetchProducts();
   }, []);
