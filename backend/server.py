@@ -493,12 +493,60 @@ async def delete_contact(
     result = await crud_manager.delete_contact(token, contact_id)
     return result
 
-# Inventori (Products)
+# ============ INVENTORY/PRODUCTS CRUD OPERATIONS ============
+
 @api_router.get("/inventory/products")
-async def get_inventory_products(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Get all products"""
+async def get_inventory_products(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    page: int = Query(1, ge=1, description="Page number"),
+    per_page: int = Query(15, ge=1, le=100, description="Items per page"),
+    search: Optional[str] = Query(None, description="Search term"),
+    category: Optional[str] = Query(None, description="Filter by category")
+):
+    """Get products with pagination and filtering"""
     token = credentials.credentials
-    result = await make_kledo_request("/finance/products", token, params={})
+    result = await crud_manager.get_products(token, page, per_page, search, category)
+    return result
+
+@api_router.get("/inventory/products/{product_id}")
+async def get_inventory_product(
+    product_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get single product by ID"""
+    token = credentials.credentials
+    result = await crud_manager.get_product(token, product_id)
+    return result
+
+@api_router.post("/inventory/products")
+async def create_inventory_product(
+    product_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create new product"""
+    token = credentials.credentials
+    result = await crud_manager.create_product(token, product_data)
+    return result
+
+@api_router.put("/inventory/products/{product_id}")
+async def update_inventory_product(
+    product_id: int,
+    product_data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update existing product"""
+    token = credentials.credentials
+    result = await crud_manager.update_product(token, product_id, product_data)
+    return result
+
+@api_router.delete("/inventory/products/{product_id}")
+async def delete_inventory_product(
+    product_id: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Delete product"""
+    token = credentials.credentials
+    result = await crud_manager.delete_product(token, product_id)
     return result
 
 # Bank Transactions
